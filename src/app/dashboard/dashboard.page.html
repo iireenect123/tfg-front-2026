@@ -1,0 +1,423 @@
+﻿<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-menu-button></ion-menu-button>
+    </ion-buttons>
+    <ion-title>Inicio</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="dashboard-page">
+  <ion-header collapse="condense">
+    <ion-toolbar>
+      <ion-title size="large">Inicio</ion-title>
+    </ion-toolbar>
+  </ion-header>
+
+  <div class="dashboard-wrapper">
+    <section class="dashboard-summary-panel">
+      <div class="page-copy">
+        <div class="page-copy-logo">
+          <img src="assets/logoRePOC.jpg" alt="Logo RePOC" class="hero-logo" />
+        </div>
+        <div class="page-copy-text">
+          <h2>Bienvenido, {{ user?.name || 'Usuario' }}</h2>
+          <p>Explora el repositorio de proyectos de investigación</p>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <ion-card class="stat-card clickable-stat-card" (click)="goToProjectsOverview()">
+          <ion-card-content>
+            <div class="stat-body">
+              <div class="stat-icon">
+                <ion-icon name="cash-outline"></ion-icon>
+              </div>
+              <div>
+                <p class="stat-label">{{ user?.role !== 'admin' ? 'Mis Proyectos' : 'Total Proyectos' }}</p>
+                <p class="stat-value">{{ user?.role !== 'admin' ? myProjects.length : totalProjects }}</p>
+                <p class="muted">{{ user?.role !== 'admin' ? myGrantedProjects : grantedProjects }} concedidos</p>
+              </div>
+            </div>
+          </ion-card-content>
+        </ion-card>
+
+        @if (!isAdmin) {
+          <ion-card class="stat-card pending-stat-card" (click)="goToSolicitudes()">
+            <ion-card-content>
+              <div class="stat-body">
+                <div class="stat-icon pending-stat-icon">
+                  <ion-icon name="time-outline"></ion-icon>
+                </div>
+                <div>
+                  <p class="stat-label">Solicitudes Pendientes</p>
+                  <p class="stat-value">{{ pendingRequestsCount }}</p>
+                  <p class="muted">{{ pendingRequestsCount > 0 ? 'Por revisar' : 'Todo al día' }}</p>
+                </div>
+              </div>
+            </ion-card-content>
+          </ion-card>
+        }
+
+        <ion-card class="stat-card" [class.clickable-stat-card]="isAdmin" (click)="goToGestionUsuarios()">
+          <ion-card-content>
+            <div class="stat-body">
+              <div class="stat-icon">
+                <ion-icon [name]="isAdmin ? 'people-outline' : 'trending-up-outline'"></ion-icon>
+              </div>
+              <div>
+                <p class="stat-label">{{ isAdmin ? 'Usuarios totales' : 'Presupuesto Total' }}</p>
+                <p class="stat-value">{{ isAdmin ? totalUsers : ((user?.role !== 'admin' ? myBudget : totalBudget).toLocaleString() + '€') }}</p>
+                <p class="muted">{{ isAdmin ? 'Gestionar usuarios' : 'En mis proyectos' }}</p>
+              </div>
+            </div>
+          </ion-card-content>
+        </ion-card>
+      </div>
+
+      <ion-card class="recent-projects-card">
+        <ion-card-header>
+          <ion-card-title>Proyectos Recientes</ion-card-title>
+          <ion-card-subtitle>Últimos proyectos añadidos al repositorio</ion-card-subtitle>
+        </ion-card-header>
+        <ion-card-content>
+          @if (recentProjects.length === 0) {
+            <p class="muted">No hay proyectos recientes.</p>
+          } @else {
+            <div class="recent-list">
+              @for (project of recentProjects; track project.id) {
+                <ion-card class="project-card" (click)="onProjectOpenRequested(project)">
+                  <div class="project-header">
+                    <div class="card-head-row">
+                      <div class="card-head-copy">
+                        <div class="chips-row">
+                          @for (group of areaGroupNames(project); track group) {
+                            <span class="chip type-chip">
+                              {{ group }}
+                            </span>
+                          }
+                          <span class="chip" [class.granted-chip]="project.isGranted" [class.not-granted-chip]="!project.isGranted">
+                            <ion-icon [name]="project.isGranted ? 'checkmark-circle-outline' : 'close-circle-outline'"></ion-icon>
+                            {{ project.isGranted ? 'Concedido' : 'No concedido' }}
+                          </span>
+                        </div>
+                        <ion-card-title>{{ project.title }}</ion-card-title>
+                        <p class="abstract">{{ project.abstractText?.trim() || 'Sin descripción disponible.' }}</p>
+                      </div>
+                      <div class="dashboard-project-actions" (click)="$event.stopPropagation()">
+                        @if (isOwnProject(project)) {
+                          <span class="chip own-project-chip">Mi proyecto</span>
+                        }
+                        @if (isAdmin) {
+                          <div class="own-actions">
+                            <ion-button
+                              fill="solid"
+                              size="small"
+                              color="danger"
+                              (click)="openDeleteModal(project)"
+                              aria-label="Eliminar proyecto">
+                              <ion-icon name="trash-outline"></ion-icon>
+                            </ion-button>
+                          </div>
+                        }
+                      </div>
+                    </div>
+                  </div>
+                  <ion-card-content>
+                    <div class="info-grid">
+                      <div class="info-item">
+                        <div class="info-icon">
+                          <ion-icon name="people-outline"></ion-icon>
+                        </div>
+                        <div>
+                          <span>Autores</span>
+                          <p>{{ authorsText(project) }}</p>
+                        </div>
+                      </div>
+                      <div class="info-item">
+                        <div class="info-icon">
+                          <ion-icon name="briefcase-outline"></ion-icon>
+                        </div>
+                        <div>
+                          <span>Organismo Financiador</span>
+                          <p>{{ programText(project) }}</p>
+                        </div>
+                      </div>
+                      <div class="info-item">
+                        <div class="info-icon">
+                          <ion-icon name="cash-outline"></ion-icon>
+                        </div>
+                        <div>
+                          <span>Presupuesto institución</span>
+                          <p>{{ project.budgetOwner.toLocaleString() }}€</p>
+                        </div>
+                      </div>
+                      <div class="info-item">
+                        <div class="info-icon">
+                          <ion-icon name="calendar-outline"></ion-icon>
+                        </div>
+                        <div>
+                          <span>Año del Proyecto</span>
+                          <p>{{ project.requestYear }}</p>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="detail-row">
+                      <span>Áreas de conocimiento</span>
+                      <div class="area-tags">
+                        @for (areaName of areaNamesOrFallback(project); track areaName) {
+                          <span class="area-tag" [class.empty]="areaName === 'Sin areas'">{{ areaName }}</span>
+                        }
+                      </div>
+                    </div>
+
+                    <div class="detail-row">
+                      <span>Instituciones</span>
+                      <p>{{ institutionsText(project) }}</p>
+                    </div>
+
+                    <div class="access-actions-row">
+                      <div class="access-summary">
+                        <div class="access-icon">
+                          <ion-icon [name]="project.accessMode === 'PUBLIC' ? 'lock-open-outline' : 'lock-closed-outline'"></ion-icon>
+                        </div>
+                        <div>
+                          <p class="access-title">{{ accessLabel(project.accessMode) }}</p>
+                          <p class="access-copy">
+                            {{ project.accessMode === 'PUBLIC'
+                              ? 'Los usuarios pueden acceder sin aprobación manual.'
+                              : 'Los usuarios deben solicitar permiso para acceder.' }}
+                          </p>
+                        </div>
+                      </div>
+                      <div class="action-buttons" (click)="$event.stopPropagation()">
+                        <div class="details-access-wrap">
+                          @if (!hasPendingAccessRequest(project)) {
+                            @if (canRequestAccess(project)) {
+                              <ion-button class="details-btn" fill="outline" size="small" (click)="handleRequestAccess(project)">
+                                <ion-icon slot="start" name="lock-closed-outline"></ion-icon>
+                                Pedir acceso
+                              </ion-button>
+                            } @else {
+                              <ion-button class="details-btn" fill="outline" size="small" (click)="onProjectOpenRequested(project)">
+                                <ion-icon slot="start" name="eye-outline"></ion-icon>
+                                {{ isOwnProject(project) || hasApprovedAccess(project) ? 'Acceder' : 'Ver detalles' }}
+                              </ion-button>
+                            }
+                          }
+                          @if (hasApprovedAccess(project)) {
+                            <span class="approved-access-badge">Acceso concedido</span>
+                          }
+                          @if (hasPendingAccessRequest(project)) {
+                            <span class="pending-access-badge">Acceso solicitado</span>
+                          }
+                          @if (!hasPendingAccessRequest(project) && hasRejectedAccessRequest(project)) {
+                            <span class="rejected-access-badge">Acceso denegado</span>
+                          }
+                        </div>
+                      </div>
+                    </div>
+                  </ion-card-content>
+                </ion-card>
+              }
+            </div>
+          }
+        </ion-card-content>
+      </ion-card>
+    </section>
+  </div>
+
+  <ion-modal cssClass="project-details-modal" [isOpen]="showDetailsModal" (didDismiss)="closeDetailsModal()">
+    <ng-template>
+      @if (selectedProject) {
+        <div class="project-details-shell">
+          <div class="project-details-header">
+            <div class="details-header-actions">
+              <span class="details-published-at">Publicado el {{ projectPublishedAtLabel(selectedProject) }}</span>
+              <button type="button" class="details-close-btn" (click)="closeDetailsModal()" aria-label="Cerrar detalles">
+                <ion-icon name="close-outline"></ion-icon>
+              </button>
+            </div>
+
+            <div class="chips-row">
+              @for (group of areaGroupNames(selectedProject); track group) {
+                <span class="chip type-chip">
+                  {{ group }}
+                </span>
+              }
+              <span class="chip" [class.granted-chip]="selectedProject.isGranted" [class.not-granted-chip]="!selectedProject.isGranted">
+                <ion-icon [name]="selectedProject.isGranted ? 'checkmark-circle-outline' : 'close-circle-outline'"></ion-icon>
+                {{ selectedProject.isGranted ? 'Concedido' : 'No concedido' }}
+              </span>
+            </div>
+
+            <h2>{{ selectedProject.title }}</h2>
+          </div>
+
+          <div class="project-details-body">
+            <section class="details-section summary-section">
+              <p>{{ selectedProject.abstractText?.trim() || 'Sin descripción disponible.' }}</p>
+            </section>
+
+            <div class="details-meta-row">
+              <div class="details-meta-pill">
+                <ion-icon name="calendar-outline"></ion-icon>
+                <span>Año de convocatoria: {{ selectedProject.requestYear }}</span>
+              </div>
+              <div class="details-meta-pill">
+                <ion-icon name="calendar-outline"></ion-icon>
+                <span>Comienzo de proyecto: {{ formatProjectStartDate(selectedProject.startDate) }}</span>
+              </div>
+              <div class="details-meta-pill">
+                <ion-icon name="cash-outline"></ion-icon>
+                <span>Presupuesto: {{ selectedProject.budgetOwner.toLocaleString() }}€</span>
+              </div>
+            </div>
+
+            <div class="details-kpi-grid">
+              <div class="details-kpi-item">
+                <div class="details-kpi-icon">
+                  <ion-icon name="person-outline"></ion-icon>
+                </div>
+                <div>
+                  <span>Autores</span>
+                  <p>{{ authorsText(selectedProject) }}</p>
+                </div>
+              </div>
+              <div class="details-kpi-item">
+                <div class="details-kpi-icon">
+                  <ion-icon name="briefcase-outline"></ion-icon>
+                </div>
+                <div>
+                  <span>Programa</span>
+                  <p>{{ programText(selectedProject) }}</p>
+                </div>
+              </div>
+            </div>
+
+            @if (hasEuDetails(selectedProject)) {
+              <section class="details-section">
+                <h4>Detalles UE</h4>
+                <p><strong>Call name:</strong> {{ selectedProject.euCallName?.trim() || '-' }}</p>
+                <p><strong>Call code:</strong> {{ selectedProject.euCallCode?.trim() || '-' }}</p>
+                <p><strong>Topic name:</strong> {{ selectedProject.euTopicTitle?.trim() || '-' }}</p>
+                <p><strong>Topic code:</strong> {{ selectedProject.euTopicCode?.trim() || '-' }}</p>
+              </section>
+            }
+
+            <section class="details-section">
+              <h4>Instituciones</h4>
+              <p> {{ institutionsText(selectedProject) }}</p>
+              @if (selectedProject.isConsortium && selectedProject.budgetTotal !== null) {
+                <p><strong>Presupuesto total:</strong> {{ selectedProject.budgetTotal.toLocaleString() }}€</p>
+              }
+            </section>
+
+            <section class="details-section">
+              <h4>Áreas de conocimiento</h4>
+              <div class="area-tags">
+                @for (areaName of areaNamesOrFallback(selectedProject); track areaName) {
+                  <span class="area-tag" [class.empty]="areaName === 'Sin areas'">{{ areaName }}</span>
+                }
+              </div>
+            </section>
+
+            <section class="details-section">
+              <h4>Archivos del proyecto</h4>
+              @if (loadingProjectFiles) {
+                <p class="muted">Cargando archivos...</p>
+              } @else if (projectFilesError) {
+                <ion-text color="danger">{{ projectFilesError }}</ion-text>
+              } @else if (projectFiles.length === 0) {
+                <p class="muted">Este proyecto no tiene archivos subidos.</p>
+              } @else {
+                <div class="details-files-list">
+                  @for (file of projectFiles; track file.id) {
+                    <div class="details-file-item">
+                      <div class="details-file-copy">
+                        <p class="details-file-name">{{ file.originalFilename }}</p>
+                        <span>{{ formatFileSize(file.sizeBytes) }}</span>
+                      </div>
+                      <ion-button
+                        class="details-btn"
+                        fill="outline"
+                        size="small"
+                        [disabled]="downloadingFileId === file.id"
+                        (click)="downloadProjectFile(file)">
+                        <ion-icon slot="start" name="download-outline"></ion-icon>
+                        {{ downloadingFileId === file.id ? 'Descargando...' : 'Descargar' }}
+                      </ion-button>
+                    </div>
+                  }
+                </div>
+              }
+              @if (downloadFileError) {
+                <ion-text color="danger">{{ downloadFileError }}</ion-text>
+              }
+            </section>
+          </div>
+        </div>
+      }
+    </ng-template>
+  </ion-modal>
+
+  <ion-modal cssClass="access-request-modal-subtle" [isOpen]="showAccessModal" (didDismiss)="closeAccessModal()">
+    <ng-template>
+      <ion-header>
+        <ion-toolbar>
+          <ion-title>Solicitar Acceso</ion-title>
+          <ion-buttons slot="end">
+            <ion-button (click)="closeAccessModal()">Cerrar</ion-button>
+          </ion-buttons>
+        </ion-toolbar>
+      </ion-header>
+
+      <ion-content>
+        <div class="dashboard-wrapper">
+          <ion-card>
+            <ion-card-content>
+              <p>
+                Este proyecto requiere aprobación del autor para acceder a los documentos.
+                Explica brevemente por qué necesitas acceso.
+              </p>
+
+              <ion-item>
+                <ion-label position="stacked">Motivo de la solicitud</ion-label>
+                <ion-textarea
+                  [(ngModel)]="accessReason"
+                  rows="4"
+                  placeholder="Describe brevemente tu motivo de acceso">
+                </ion-textarea>
+              </ion-item>
+
+              <div class="access-actions">
+                <ion-button fill="outline" (click)="closeAccessModal()">Cancelar</ion-button>
+                <ion-button (click)="submitAccessRequest()" [disabled]="!accessReason.trim() || sendingAccessRequest">
+                  {{ sendingAccessRequest ? 'Enviando...' : 'Enviar solicitud' }}
+                </ion-button>
+              </div>
+
+              @if (accessRequestError) {
+                <ion-text color="danger">{{ accessRequestError }}</ion-text>
+              }
+            </ion-card-content>
+          </ion-card>
+        </div>
+      </ion-content>
+    </ng-template>
+  </ion-modal>
+
+  <app-admin-pin-dialog
+    [isOpen]="showDeleteModal"
+    title="Eliminar Proyecto"
+    [description]="deleteDialogDescription"
+    (closed)="closeDeleteModal()"
+    (confirmed)="confirmDeleteProject()">
+  </app-admin-pin-dialog>
+</ion-content>
+
+
+
+
+

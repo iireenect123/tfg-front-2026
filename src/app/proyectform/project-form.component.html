@@ -1,0 +1,675 @@
+﻿<form class="project-form" [formGroup]="form" (ngSubmit)="handleSubmit()">
+  <ion-card>
+    <ion-card-header>
+      <ion-card-title>Información General</ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <ion-item>
+        <ion-label position="stacked">Título del Proyecto *</ion-label>
+        <ion-input formControlName="title" required></ion-input>
+      </ion-item>
+      @if (hasControlError('title', 'required')) {
+        <ion-text color="danger"><p class="form-error">Campo obligatorio</p></ion-text>
+      }
+
+      <ion-item>
+        <ion-label position="stacked">Resumen *</ion-label>
+        <ion-textarea formControlName="abstractText" required rows="1" autoGrow="true"></ion-textarea>
+      </ion-item>
+      @if (hasControlError('abstractText', 'required')) {
+        <ion-text color="danger"><p class="form-error">Campo obligatorio</p></ion-text>
+      }
+
+      <div class="authors-block">
+        <ion-label>Autores *</ion-label>
+        @for (author of authorEntries; track $index) {
+          <div class="author-row">
+            <ion-item>
+              <ion-label position="stacked">{{ $index === 0 ? 'Autor principal' : 'Autor adicional' }}</ion-label>
+              <ion-input
+                [value]="authorEntries[$index]"
+                (ionInput)="onAuthorInputChange($index, $event)">
+              </ion-input>
+            </ion-item>
+            <ion-button type="button" fill="clear" color="medium" [disabled]="authorEntries.length <= 1" (click)="removeAuthor($index)">
+              X
+            </ion-button>
+          </div>
+        }
+        <ion-button type="button" fill="outline" size="small" (click)="addAuthor()">+ Añadir autor</ion-button>
+        @if (hasControlError('authors', 'authorsRequired')) {
+          <ion-text color="danger"><p class="form-error">Campo obligatorio</p></ion-text>
+        }
+      </div>
+
+      <div class="areas-block">
+        <ion-label>Áreas principales *</ion-label>
+        @if (areas.length > 0) {
+          <div class="areas-chips">
+            @for (group of groups; track group) {
+              <ion-chip
+                [outline]="selectedGroup !== group"
+                [color]="selectedGroup === group ? 'primary' : 'medium'"
+                (click)="selectGroup(group)">
+                <ion-label>{{ group }}</ion-label>
+              </ion-chip>
+            }
+          </div>
+
+          @if (selectedGroup) {
+            <ion-label>Subáreas *</ion-label>
+            <div class="areas-chips">
+              @for (area of areasBySelectedGroup; track area.id) {
+                <ion-chip
+                  [outline]="!isAreaSelected(area.id)"
+                  [color]="isAreaSelected(area.id) ? 'primary' : 'medium'"
+                  (click)="toggleArea(area.id)">
+                  <ion-label>{{ area.name }}</ion-label>
+                </ion-chip>
+              }
+            </div>
+          }
+        } @else if (areasLoading) {
+          <p class="form-help">Cargando áreas...</p>
+        } @else if (areasLoadError) {
+          <p class="form-help">No se pudieron cargar áreas.</p>
+          <ion-button type="button" fill="outline" size="small" (click)="reloadAreas()">Reintentar</ion-button>
+        } @else {
+          <p class="form-help">No hay áreas disponibles.</p>
+        }
+        @if (hasControlError('selectedAreaIds', 'minArrayLength')) {
+          <ion-text color="danger"><p class="form-error">Debes seleccionar al menos un área.</p></ion-text>
+        }
+      </div>
+
+      <div class="grid-two">
+        <ion-item>
+          <ion-label position="stacked">Año de solicitud a la convocatoria *</ion-label>
+          <ion-select formControlName="requestYear" interface="alert" [interfaceOptions]="selectInterfaceOptions">
+            @for (year of startYearOptions; track year) {
+              <ion-select-option [value]="year">{{ year }}</ion-select-option>
+            }
+          </ion-select>
+        </ion-item>
+        @if (hasControlError('requestYear', 'required')) {
+          <ion-text color="danger"><p class="form-error">Campo obligatorio</p></ion-text>
+        }
+        @if (hasControlError('requestYear', 'min') || hasControlError('requestYear', 'max')) {
+          <ion-text color="danger"><p class="form-error">Año inválido</p></ion-text>
+        }
+
+        <ion-item>
+          <ion-label position="stacked">Acceso *</ion-label>
+          <ion-select formControlName="accessMode" interface="alert" [interfaceOptions]="selectInterfaceOptions">
+            <ion-select-option [value]="accessMode.PUBLIC">Público</ion-select-option>
+            <ion-select-option [value]="accessMode.REQUEST">Bajo petición</ion-select-option>
+          </ion-select>
+        </ion-item>
+      </div>
+
+      <ion-label class="start-date-label">Fecha de comienzo del proyecto</ion-label>
+      <div class="grid-two">
+        <ion-item>
+          <ion-select formControlName="startMonth" interface="alert" [interfaceOptions]="selectInterfaceOptions">
+            <ion-select-option [value]="null">Mes</ion-select-option>
+            @for (month of startMonthOptions; track month.value) {
+              <ion-select-option [value]="month.value">{{ month.label }}</ion-select-option>
+            }
+          </ion-select>
+        </ion-item>
+        @if (hasControlError('startMonth', 'required')) {
+          <ion-text color="danger"><p class="form-error">Campo obligatorio</p></ion-text>
+        }
+
+        <ion-item>
+          <ion-select formControlName="startYear" interface="alert" [interfaceOptions]="selectInterfaceOptions">
+            <ion-select-option [value]="null">Año</ion-select-option>
+            @for (year of startYearOptions; track year) {
+              <ion-select-option [value]="year">{{ year }}</ion-select-option>
+            }
+          </ion-select>
+        </ion-item>
+        @if (hasControlError('startYear', 'required')) {
+          <ion-text color="danger"><p class="form-error">Campo obligatorio</p></ion-text>
+        }
+      </div>
+    
+
+      <ion-item>
+        <ion-label>Concedido</ion-label>
+        <ion-toggle slot="end" formControlName="isGranted"></ion-toggle>
+      </ion-item>
+    </ion-card-content>
+  </ion-card>
+
+  <ion-card>
+    <ion-card-header>
+      <ion-card-title>Información Financiera</ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <div class="grid-two">
+        <ion-item>
+          <ion-label position="stacked">Ámbito de la convocatoria *</ion-label>
+          <ion-select
+            formControlName="fundingScope"
+            interface="alert"
+            [interfaceOptions]="selectInterfaceOptions"
+            (ionChange)="onFundingScopeChange()">
+            <ion-select-option value="NATIONAL">Nacional</ion-select-option>
+            <ion-select-option value="INTERNATIONAL">Internacional</ion-select-option>
+            <ion-select-option value="FOUNDATION">Fundaciones</ion-select-option>
+            <ion-select-option value="OTHER">Otros</ion-select-option>
+          </ion-select>
+        </ion-item>
+
+        @if (fundingScope === 'INTERNATIONAL') {
+          <ion-item>
+            <ion-label position="stacked">Tipo internacional *</ion-label>
+            <ion-select
+              formControlName="internationalSubtype"
+              interface="alert"
+              [interfaceOptions]="selectInterfaceOptions"
+              (ionChange)="onInternationalSubtypeChange()">
+              <ion-select-option value="EU">Unión Europea (UE)</ion-select-option>
+              <ion-select-option value="OTHER">Otros (internacional no UE)</ion-select-option>
+            </ion-select>
+          </ion-item>
+        }
+      </div>
+
+      <ion-item>
+        <ion-label position="stacked">Programa de Financiación *</ion-label>
+        <ion-select
+          formControlName="fundingProgramId"
+          interface="alert"
+          [interfaceOptions]="selectInterfaceOptions"
+          [disabled]="loading"
+          (ionChange)="onFundingProgramChange()">
+          <ion-select-option [value]="null">Sin programa</ion-select-option>
+          @for (program of filteredFundingPrograms; track program.id) {
+            <ion-select-option [value]="program.id">
+              {{ program.name }}
+            </ion-select-option>
+          }
+        </ion-select>
+      </ion-item>
+      @if (hasControlError('fundingProgramId', 'required')) {
+        <ion-text color="danger"><p class="form-error">Campo obligatorio</p></ion-text>
+      }
+
+      @if (!showCreateFundingProgram) {
+        <ion-button type="button" fill="outline" size="small" (click)="showCreateFundingProgram = true">
+          Añadir programa
+        </ion-button>
+      }
+
+      @if (showCreateFundingProgram) {
+        <div class="new-funding-box" [formGroup]="newFundingProgramForm">
+          <p class="form-help">Categoría aplicada: {{ getEffectiveProgramCategoryLabel() }}</p>
+
+          <ion-item>
+            <ion-label position="stacked">Nombre *</ion-label>
+            <ion-input formControlName="name"></ion-input>
+          </ion-item>
+
+          <ion-item>
+            <ion-label position="stacked">URL (opcional)</ion-label>
+            <ion-input formControlName="url"></ion-input>
+          </ion-item>
+
+          <div class="actions">
+            <ion-button type="button" size="small" (click)="createFundingProgram()">Guardar Programa</ion-button>
+            <ion-button type="button" fill="outline" size="small" (click)="showCreateFundingProgram = false">Cancelar</ion-button>
+          </div>
+        </div>
+      }
+
+      @if (isEuProgramSelected) {
+        <div class="eu-details-block">
+          <p class="form-help"><strong>Detalles UE</strong></p>
+          <ion-item>
+            <ion-label position="stacked">Call (nombre) *</ion-label>
+            <ion-input formControlName="euCallName"></ion-input>
+          </ion-item>
+          @if (hasControlError('euCallName', 'required')) {
+            <ion-text color="danger"><p class="form-error">Campo obligatorio</p></ion-text>
+          }
+
+          <ion-item>
+            <ion-label position="stacked">Call (código) *</ion-label>
+            <ion-input formControlName="euCallCode"></ion-input>
+          </ion-item>
+          @if (hasControlError('euCallCode', 'required')) {
+            <ion-text color="danger"><p class="form-error">Campo obligatorio</p></ion-text>
+          }
+
+          <ion-item>
+            <ion-label position="stacked">Topic título *</ion-label>
+            <ion-input formControlName="euTopicTitle"></ion-input>
+          </ion-item>
+          @if (hasControlError('euTopicTitle', 'required')) {
+            <ion-text color="danger"><p class="form-error">Campo obligatorio</p></ion-text>
+          }
+
+          <ion-item>
+            <ion-label position="stacked">Topic código *</ion-label>
+            <ion-input formControlName="euTopicCode"></ion-input>
+          </ion-item>
+          @if (hasControlError('euTopicCode', 'required')) {
+            <ion-text color="danger"><p class="form-error">Campo obligatorio</p></ion-text>
+          }
+
+          <ion-item>
+            <ion-label position="stacked">Topic URL (opcional)</ion-label>
+            <ion-input formControlName="euTopicUrl"></ion-input>
+          </ion-item>
+
+          <ion-item>
+            <ion-label position="stacked">Tipo de acción *</ion-label>
+            <ion-select
+              formControlName="euActionType"
+              interface="alert"
+              [interfaceOptions]="selectInterfaceOptions"
+              (ionChange)="onEuActionTypeChange()">
+              @for (actionType of euActionTypes; track actionType) {
+                <ion-select-option [value]="actionType">{{ actionType }}</ion-select-option>
+              }
+            </ion-select>
+          </ion-item>
+          @if (hasControlError('euActionType', 'required')) {
+            <ion-text color="danger"><p class="form-error">Campo obligatorio</p></ion-text>
+          }
+
+          @if (euActionType === 'OTHER') {
+            <ion-item>
+              <ion-label position="stacked">Otro tipo de acción *</ion-label>
+              <ion-input formControlName="euActionTypeOther"></ion-input>
+            </ion-item>
+            @if (hasControlError('euActionTypeOther', 'required')) {
+              <ion-text color="danger"><p class="form-error">Campo obligatorio</p></ion-text>
+            }
+          }
+
+          <ion-item>
+            <ion-label position="stacked">Modelo *</ion-label>
+            <ion-select
+              formControlName="euStageModel"
+              interface="alert"
+              [interfaceOptions]="selectInterfaceOptions"
+              (ionChange)="onEuStageModelChange()">
+              @for (stageModel of euStageModels; track stageModel) {
+                <ion-select-option [value]="stageModel">{{ stageModel }}</ion-select-option>
+              }
+            </ion-select>
+          </ion-item>
+          @if (hasControlError('euStageModel', 'required')) {
+            <ion-text color="danger"><p class="form-error">Campo obligatorio</p></ion-text>
+          }
+
+          @if (euStageModel === 'SINGLE') {
+            <div class="phase-upload-block">
+              <ion-label class="files-label">Propuesta *</ion-label>
+              <label class="files-dropzone files-dropzone-compact" for="proposal-single-file">
+                <ion-icon name="cloud-upload-outline" aria-hidden="true"></ion-icon>
+                <p class="files-dropzone-title">Haz clic para seleccionar archivo</p>
+                <p class="files-dropzone-help">PDF, DOC, DOCX, hasta 50MB</p>
+              </label>
+              <input
+                id="proposal-single-file"
+                class="files-input-hidden"
+                type="file"
+                name="proposalSingleFile"
+                accept=".pdf,.doc,.docx"
+                (change)="onProposalFileChange($event, 'PROPOSAL_SINGLE')" />
+              @if (proposalSingleFile) {
+                <div class="files-list">
+                  <div class="file-row">
+                    <div>
+                      <p class="file-name">{{ proposalSingleFile.name }}</p>
+                      <p class="file-size">{{ formatFileSize(proposalSingleFile.size) }}</p>
+                    </div>
+                    <ion-button type="button" fill="clear" color="medium" (click)="clearProposalFile('PROPOSAL_SINGLE')">
+                      <ion-icon name="close-outline"></ion-icon>
+                    </ion-button>
+                  </div>
+                </div>
+              }
+              @if (mode === 'edit' && getUploadedFilesForRole('PROPOSAL_SINGLE').length > 0) {
+                <div class="files-list">
+                  <ion-label>Archivo ya subido:</ion-label>
+                  @for (file of getUploadedFilesForRole('PROPOSAL_SINGLE'); track file.id) {
+                    <div class="file-row existing">
+                      <div>
+                        <p class="file-name">{{ file.originalFilename }}</p>
+                        <p class="file-size">{{ formatFileSize(file.sizeBytes) }}</p>
+                      </div>
+                      <ion-button
+                        type="button"
+                        fill="clear"
+                        color="medium"
+                        [disabled]="isRemovingFile(file.id)"
+                        (click)="removeUploadedFile(file)">
+                        {{ isRemovingFile(file.id) ? '...' : 'X' }}
+                      </ion-button>
+                    </div>
+                  }
+                </div>
+              }
+              @if (submitAttempted && !hasSingleProposalAvailable()) {
+                <ion-text color="danger"><p class="form-error">Campo obligatorio</p></ion-text>
+              }
+            </div>
+          }
+
+          @if (euStageModel === 'TWO') {
+            <div class="phase-upload-block">
+              <ion-label class="files-label">Propuesta fase 1 *</ion-label>
+              <label class="files-dropzone files-dropzone-compact" for="proposal-stage1-file">
+                <ion-icon name="cloud-upload-outline" aria-hidden="true"></ion-icon>
+                <p class="files-dropzone-title">Haz clic para seleccionar archivo</p>
+                <p class="files-dropzone-help">PDF, DOC, DOCX, hasta 50MB</p>
+              </label>
+              <input
+                id="proposal-stage1-file"
+                class="files-input-hidden"
+                type="file"
+                name="proposalStage1File"
+                accept=".pdf,.doc,.docx"
+                (change)="onProposalFileChange($event, 'PROPOSAL_STAGE1')" />
+              @if (proposalStage1File) {
+                <div class="files-list">
+                  <div class="file-row">
+                    <div>
+                      <p class="file-name">{{ proposalStage1File.name }}</p>
+                      <p class="file-size">{{ formatFileSize(proposalStage1File.size) }}</p>
+                    </div>
+                    <ion-button type="button" fill="clear" color="medium" (click)="clearProposalFile('PROPOSAL_STAGE1')">
+                      <ion-icon name="close-outline"></ion-icon>
+                    </ion-button>
+                  </div>
+                </div>
+              }
+              @if (mode === 'edit' && getUploadedFilesForRole('PROPOSAL_STAGE1').length > 0) {
+                <div class="files-list">
+                  <ion-label>Archivo fase 1 ya subido:</ion-label>
+                  @for (file of getUploadedFilesForRole('PROPOSAL_STAGE1'); track file.id) {
+                    <div class="file-row existing">
+                      <div>
+                        <p class="file-name">{{ file.originalFilename }}</p>
+                        <p class="file-size">{{ formatFileSize(file.sizeBytes) }}</p>
+                      </div>
+                      <ion-button
+                        type="button"
+                        fill="clear"
+                        color="medium"
+                        [disabled]="isRemovingFile(file.id)"
+                        (click)="removeUploadedFile(file)">
+                        {{ isRemovingFile(file.id) ? '...' : 'X' }}
+                      </ion-button>
+                    </div>
+                  }
+                </div>
+              }
+            </div>
+            <div class="phase-upload-block">
+              <ion-label class="files-label">Propuesta fase 2 *</ion-label>
+              <label class="files-dropzone files-dropzone-compact" for="proposal-stage2-file">
+                <ion-icon name="cloud-upload-outline" aria-hidden="true"></ion-icon>
+                <p class="files-dropzone-title">Haz clic para seleccionar archivo</p>
+                <p class="files-dropzone-help">PDF, DOC, DOCX, hasta 50MB</p>
+              </label>
+              <input
+                id="proposal-stage2-file"
+                class="files-input-hidden"
+                type="file"
+                name="proposalStage2File"
+                accept=".pdf,.doc,.docx"
+                (change)="onProposalFileChange($event, 'PROPOSAL_STAGE2')" />
+              @if (proposalStage2File) {
+                <div class="files-list">
+                  <div class="file-row">
+                    <div>
+                      <p class="file-name">{{ proposalStage2File.name }}</p>
+                      <p class="file-size">{{ formatFileSize(proposalStage2File.size) }}</p>
+                    </div>
+                    <ion-button type="button" fill="clear" color="medium" (click)="clearProposalFile('PROPOSAL_STAGE2')">
+                      <ion-icon name="close-outline"></ion-icon>
+                    </ion-button>
+                  </div>
+                </div>
+              }
+              @if (mode === 'edit' && getUploadedFilesForRole('PROPOSAL_STAGE2').length > 0) {
+                <div class="files-list">
+                  <ion-label>Archivo fase 2 ya subido:</ion-label>
+                  @for (file of getUploadedFilesForRole('PROPOSAL_STAGE2'); track file.id) {
+                    <div class="file-row existing">
+                      <div>
+                        <p class="file-name">{{ file.originalFilename }}</p>
+                        <p class="file-size">{{ formatFileSize(file.sizeBytes) }}</p>
+                      </div>
+                      <ion-button
+                        type="button"
+                        fill="clear"
+                        color="medium"
+                        [disabled]="isRemovingFile(file.id)"
+                        (click)="removeUploadedFile(file)">
+                        {{ isRemovingFile(file.id) ? '...' : 'X' }}
+                      </ion-button>
+                    </div>
+                  }
+                </div>
+              }
+            </div>
+            @if (submitAttempted && !hasTwoStageProposalsAvailable()) {
+              <ion-text color="danger"><p class="form-error">Debes subir la propuesta de fase 1 y fase 2.</p></ion-text>
+            }
+          }
+        </div>
+      }
+    </ion-card-content>
+  </ion-card>
+
+  <ion-card>
+    <ion-card-header>
+      <ion-card-title>Instituciones</ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <p class="form-help">Define aquí el presupuesto de la institución que está subiendo el proyecto.</p>
+      <div class="grid-two">
+        <ion-item>
+          <ion-label position="stacked">
+            Presupuesto de la institución que sube el proyecto (EUR)<span class="required-inline">&nbsp;*</span>
+          </ion-label>
+          <ion-input type="number" formControlName="budgetOwner" min="0" step="0.01"></ion-input>
+        </ion-item>
+        @if (hasControlError('budgetOwner', 'required')) {
+          <ion-text color="danger"><p class="form-error">Campo obligatorio</p></ion-text>
+        }
+        @if (hasControlError('budgetOwner', 'min')) {
+          <ion-text color="danger"><p class="form-error">Valor mínimo 0</p></ion-text>
+        }
+
+        @if (isConsortium) {
+          <ion-item>
+            <ion-label position="stacked">
+              Presupuesto total del consorcio (EUR)<span class="required-inline">&nbsp;*</span>
+            </ion-label>
+            <ion-input type="number" formControlName="budgetTotal" min="0" step="0.01"></ion-input>
+          </ion-item>
+          @if (hasControlError('budgetTotal', 'required')) {
+            <ion-text color="danger"><p class="form-error">Campo obligatorio</p></ion-text>
+          }
+          @if (hasControlError('budgetTotal', 'min')) {
+            <ion-text color="danger"><p class="form-error">Valor mínimo 0</p></ion-text>
+          }
+        }
+      </div>
+
+      <ion-label>Instituciones participantes *</ion-label>
+
+      @for (entry of institutionEntries; track $index) {
+        <div class="new-funding-box">
+          <div class="institution-entry-row">
+            <ion-item>
+              <ion-label position="stacked">Institución</ion-label>
+              <ion-select
+                [value]="entry.institutionId"
+                interface="alert"
+                [interfaceOptions]="selectInterfaceOptions"
+                (ionChange)="onInstitutionSelected($index, $any($event.detail).value)">
+                <ion-select-option [value]="null">Selecciona una institución</ion-select-option>
+                @for (institution of institutions; track institution.id) {
+                  <ion-select-option [value]="institution.id">{{ institution.name }}</ion-select-option>
+                }
+              </ion-select>
+            </ion-item>
+
+            <ion-item>
+              <ion-label position="stacked">País (opcional)</ion-label>
+              <ion-input
+                [value]="entry.country ?? ''"
+                (ionInput)="onInstitutionCountryInput($index, $event)">
+              </ion-input>
+            </ion-item>
+
+            <ion-item>
+              <ion-label position="stacked">Presupuesto institución (opcional)</ion-label>
+              <ion-input
+                type="number"
+                [value]="entry.budgetInstitution"
+                (ionInput)="onInstitutionBudgetInput($index, $event)"
+                min="0"
+                step="0.01">
+              </ion-input>
+            </ion-item>
+
+            <div class="actions institution-entry-actions">
+              @if (institutionEntries.length > 1) {
+                <ion-item class="coordinator-inline">
+                  <ion-label>Coordinadora</ion-label>
+                  <ion-toggle
+                    slot="end"
+                    [checked]="entry.isCoordinator"
+                    (ionChange)="markCoordinator($index)">
+                  </ion-toggle>
+                </ion-item>
+              }
+              <span class="create-helper-text">¿No está la que buscas?</span>
+              <ion-button type="button" fill="outline" size="small" (click)="openCreateInstitution($index)">
+                Añade otra tú
+              </ion-button>
+              <ion-button type="button" fill="clear" color="medium" [disabled]="institutionEntries.length <= 1" (click)="removeInstitutionEntry($index)">
+                X
+              </ion-button>
+            </div>
+          </div>
+
+          @if (createInstitutionIndex === $index) {
+            <div class="new-funding-box">
+              <ion-item>
+                <ion-label position="stacked">Nombre institución *</ion-label>
+                <ion-input
+                  [value]="newInstitution.name"
+                  (ionInput)="newInstitution.name = $any($event.detail).value ?? ''">
+                </ion-input>
+              </ion-item>
+              <ion-item>
+                <ion-label position="stacked">País (opcional)</ion-label>
+                <ion-input
+                  [value]="newInstitution.country"
+                  (ionInput)="newInstitution.country = $any($event.detail).value ?? ''">
+                </ion-input>
+              </ion-item>
+              <div class="actions">
+                <ion-button type="button" size="small" (click)="createInstitutionForEntry($index)">Guardar Institución</ion-button>
+                <ion-button type="button" fill="outline" size="small" (click)="resetCreateInstitutionState()">Cancelar</ion-button>
+              </div>
+            </div>
+          }
+        </div>
+      }
+
+      <ion-button type="button" fill="outline" size="small" (click)="addInstitutionEntry()">+ Añadir institución</ion-button>
+    </ion-card-content>
+  </ion-card>
+
+  @if (!isEuProgramSelected) {
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>Archivos</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <div class="files-section">
+          <ion-label class="files-label">Subir Archivos (PDF, DOC, etc.)</ion-label>
+
+          <label class="files-dropzone" for="project-extra-files">
+            <ion-icon name="cloud-upload-outline" aria-hidden="true"></ion-icon>
+            <p class="files-dropzone-title">Haz clic para seleccionar archivos</p>
+            <p class="files-dropzone-help">PDF, DOC, DOCX, hasta 50MB</p>
+          </label>
+          <input
+            id="project-extra-files"
+            class="files-input-hidden"
+            type="file"
+            accept=".pdf,.doc,.docx"
+            multiple
+            (change)="onAdditionalFilesChange($event)" />
+
+          @if (mode === 'edit' && getUploadedFilesForCurrentProject().length > 0) {
+            <div class="files-list">
+              <ion-label>Archivos ya subidos:</ion-label>
+              @for (file of getUploadedFilesForCurrentProject(); track file.id) {
+                <div class="file-row existing">
+                  <div>
+                    <p class="file-name">{{ file.originalFilename }}</p>
+                    <p class="file-size">{{ formatFileSize(file.sizeBytes) }}</p>
+                  </div>
+                  <ion-button
+                    type="button"
+                    fill="clear"
+                    color="medium"
+                    [disabled]="isRemovingFile(file.id)"
+                    (click)="removeUploadedFile(file)">
+                    {{ isRemovingFile(file.id) ? '...' : 'X' }}
+                  </ion-button>
+                </div>
+              }
+            </div>
+          }
+
+          @if (additionalFiles.length > 0) {
+            <div class="files-list">
+              <ion-label>Archivos seleccionados:</ion-label>
+              @for (file of additionalFiles; track file.name + '-' + $index) {
+                <div class="file-row">
+                  <div>
+                    <p class="file-name">{{ file.name }}</p>
+                    <p class="file-size">{{ formatFileSize(file.size) }}</p>
+                  </div>
+                  <ion-button type="button" fill="clear" color="medium" (click)="removeAdditionalFile($index)">
+                    <ion-icon name="close-outline"></ion-icon>
+                  </ion-button>
+                </div>
+              }
+            </div>
+          }
+        </div>
+      </ion-card-content>
+    </ion-card>
+  }
+
+  @if (validationError) {
+    <p class="form-error">{{ validationError }}</p>
+  }
+
+  @if (errorMessage) {
+    <p class="form-error">{{ errorMessage }}</p>
+  }
+
+  <div class="actions">
+    <ion-button type="submit" [disabled]="saving || loading">
+      {{ mode === 'add' ? 'Añadir Proyecto' : 'Guardar Cambios' }}
+    </ion-button>
+    <ion-button fill="outline" type="button" (click)="cancel()">Cancelar</ion-button>
+  </div>
+</form>

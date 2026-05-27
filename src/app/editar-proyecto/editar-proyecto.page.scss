@@ -1,0 +1,30 @@
+.edit-project-page {
+  --background: #f8fafc;
+}
+
+.edit-project-wrapper {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+.page-copy h2 {
+  margin: 0;
+  font-size: 30px;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.page-copy p {
+  margin: 6px 0 18px;
+  color: #64748b;
+}
+
+.page-status {
+  margin: 0;
+  color: #475569;
+}
+
+.page-status.error {
+  color: #b91c1c;
+}

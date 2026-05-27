@@ -1,0 +1,17 @@
+<ion-content [fullscreen]="true" class="ion-padding verify-content">
+  <div class="shell">
+    <ion-card class="card">
+      <ion-card-content class="content">
+        <h2>Verificación de cuenta</h2>
+
+        <ion-text [color]="success ? 'success' : 'danger'">
+          <p class="message">{{ message }}</p>
+        </ion-text>
+
+        <ion-button expand="block" class="btn" (click)="goToLogin()" [disabled]="loading">
+          Ir a iniciar sesión
+        </ion-button>
+      </ion-card-content>
+    </ion-card>
+  </div>
+</ion-content>

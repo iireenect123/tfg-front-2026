@@ -1,0 +1,263 @@
+﻿<ion-header translucent="true">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-menu-button></ion-menu-button>
+    </ion-buttons>
+    <ion-title>Solicitudes</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content fullscreen="true">
+  <div class="page">
+    <div class="title-block">
+      <h2>Solicitudes de Acceso</h2>
+      <p class="muted">Gestiona las solicitudes de acceso a tus proyectos</p>
+    </div>
+
+    @if (loading) {
+      <p class="muted">Cargando solicitudes...</p>
+    }
+    @if (errorMessage) {
+      <ion-text color="danger">{{ errorMessage }}</ion-text>
+    }
+    @if (successMessage) {
+      <ion-text color="success">{{ successMessage }}</ion-text>
+    }
+
+    @if (!isLoggedIn) {
+      <ion-card>
+        <ion-card-content class="empty">
+          <ion-icon name="mail-outline"></ion-icon>
+          <h3>Debes iniciar sesión para ver solicitudes</h3>
+        </ion-card-content>
+      </ion-card>
+    }
+
+    @if (isLoggedIn) {
+      <ion-segment [(ngModel)]="segment" (ionChange)="onSegmentChange()" class="segment">
+        <ion-segment-button value="received-pending">
+          <ion-label>Pendientes</ion-label>
+          @if (receivedPending.length > 0) {
+            <ion-badge color="danger" class="count">{{ receivedPending.length }}</ion-badge>
+          }
+        </ion-segment-button>
+
+        <ion-segment-button value="received-approved">
+          <ion-label>Aprobadas ({{ receivedApproved.length }})</ion-label>
+        </ion-segment-button>
+
+        <ion-segment-button value="received-rejected">
+          <ion-label>Rechazadas ({{ receivedRejected.length }})</ion-label>
+        </ion-segment-button>
+
+        <ion-segment-button value="sent">
+          <ion-label>Enviadas ({{ sentRequests.length }})</ion-label>
+        </ion-segment-button>
+      </ion-segment>
+
+      @if (segment === 'received-pending') {
+        @if (receivedPending.length === 0) {
+          <ion-card>
+            <ion-card-content class="empty">
+              <ion-icon name="time-outline"></ion-icon>
+              <h3>No hay solicitudes pendientes</h3>
+              <p class="muted">Las nuevas solicitudes aparecerán aquí</p>
+            </ion-card-content>
+          </ion-card>
+        }
+
+        @for (r of receivedPending; track r.id) {
+          <ion-card>
+            <ion-card-header>
+              <div class="card-head">
+                <div class="card-head__left">
+                  <ion-card-title>{{ r.projectTitle }}</ion-card-title>
+                </div>
+
+                <ion-badge [color]="badgeColor(r.status)" class="status">
+                  <ion-icon [name]="badgeIcon(r.status)"></ion-icon>
+                  {{ badgeText(r.status) }}
+                </ion-badge>
+              </div>
+            </ion-card-header>
+
+            <ion-card-content>
+              <p class="request-meta">
+                Solicitud recibida de <strong>{{ r.requesterName ?? '—' }}</strong><br />
+                {{ formatDate(r.createdAt) }}
+              </p>
+              <h4 class="section-title">Motivo de la solicitud:</h4>
+              <div class="reason-box">{{ r.reason }}</div>
+
+              @if (r.canResolve) {
+                <div class="actions">
+                  <ion-button expand="block" (click)="approve(r)">
+                    <ion-icon name="checkmark-outline" slot="start"></ion-icon>
+                    Aprobar
+                  </ion-button>
+
+                  <ion-button expand="block" color="danger" (click)="reject(r)">
+                    <ion-icon name="close-outline" slot="start"></ion-icon>
+                    Rechazar
+                  </ion-button>
+                </div>
+              }
+            </ion-card-content>
+          </ion-card>
+        }
+      }
+
+      @if (segment === 'received-approved') {
+        @if (receivedApproved.length === 0) {
+          <ion-card>
+            <ion-card-content class="empty">
+              <ion-icon name="checkmark-outline"></ion-icon>
+              <h3>No hay solicitudes aprobadas</h3>
+              <p class="muted">Las solicitudes aprobadas aparecerán aquí</p>
+            </ion-card-content>
+          </ion-card>
+        }
+
+        @for (r of receivedApproved; track r.id) {
+          <ion-card>
+            <ion-card-header>
+              <div class="card-head">
+                <div class="card-head__left">
+                  <ion-card-title>{{ r.projectTitle }}</ion-card-title>
+                </div>
+
+                <ion-badge color="success" class="status">
+                  <ion-icon name="checkmark-outline"></ion-icon>
+                  Aprobada
+                </ion-badge>
+              </div>
+            </ion-card-header>
+
+            <ion-card-content>
+              <p class="request-meta">
+                Solicitud recibida de <strong>{{ r.requesterName ?? '—' }}</strong><br />
+                {{ formatDate(r.createdAt) }}
+              </p>
+              <h4 class="section-title">Motivo de la solicitud:</h4>
+              <div class="reason-box">{{ r.reason }}</div>
+
+              <div class="note muted">
+                <ion-icon name="time-outline"></ion-icon>
+                <span>Resuelta el {{ formatDate(r.resolvedAt) }}</span>
+              </div>
+              @if (r.decisionComment) {
+                <div class="note muted">
+                  <ion-icon name="mail-outline"></ion-icon>
+                  <span>{{ r.decisionComment }}</span>
+                </div>
+              }
+            </ion-card-content>
+          </ion-card>
+        }
+      }
+
+      @if (segment === 'received-rejected') {
+        @if (receivedRejected.length === 0) {
+          <ion-card>
+            <ion-card-content class="empty">
+              <ion-icon name="close-outline"></ion-icon>
+              <h3>No hay solicitudes rechazadas</h3>
+              <p class="muted">Las solicitudes rechazadas aparecerán aquí</p>
+            </ion-card-content>
+          </ion-card>
+        }
+
+        @for (r of receivedRejected; track r.id) {
+          <ion-card>
+            <ion-card-header>
+              <div class="card-head">
+                <div class="card-head__left">
+                  <ion-card-title>{{ r.projectTitle }}</ion-card-title>
+                </div>
+
+                <ion-badge color="danger" class="status">
+                  <ion-icon name="close-outline"></ion-icon>
+                  Rechazada
+                </ion-badge>
+              </div>
+            </ion-card-header>
+
+            <ion-card-content>
+              <p class="request-meta">
+                Solicitud recibida de <strong>{{ r.requesterName ?? '—' }}</strong><br />
+                {{ formatDate(r.createdAt) }}
+              </p>
+              <h4 class="section-title">Motivo de la solicitud:</h4>
+              <div class="reason-box">{{ r.reason }}</div>
+
+              <div class="note muted">
+                <ion-icon name="time-outline"></ion-icon>
+                <span>Resuelta el {{ formatDate(r.resolvedAt) }}</span>
+              </div>
+              @if (r.decisionComment) {
+                <div class="note muted">
+                  <ion-icon name="mail-outline"></ion-icon>
+                  <span>{{ r.decisionComment }}</span>
+                </div>
+              }
+            </ion-card-content>
+          </ion-card>
+        }
+      }
+
+      @if (segment === 'sent') {
+        @if (sentRequests.length === 0) {
+          <ion-card>
+            <ion-card-content class="empty">
+              <ion-icon name="mail-outline"></ion-icon>
+              <h3>No has enviado solicitudes</h3>
+            </ion-card-content>
+          </ion-card>
+        }
+
+        @for (r of sentRequests; track r.id) {
+          <ion-card>
+            <ion-card-header>
+              <div class="card-head">
+                <div class="card-head__left">
+                  <ion-card-title>{{ r.projectTitle }}</ion-card-title>
+                </div>
+
+                <ion-badge [color]="badgeColor(r.status)" class="status">
+                  <ion-icon [name]="badgeIcon(r.status)"></ion-icon>
+                  {{ badgeText(r.status) }}
+                </ion-badge>
+              </div>
+            </ion-card-header>
+
+            <ion-card-content>
+              <p class="request-meta">
+                Solicitud enviada a <strong>{{ r.projectOwnerName ?? '—' }}</strong><br />
+                {{ formatDate(r.createdAt) }}
+              </p>
+              <h4 class="section-title">Motivo de la solicitud:</h4>
+              <div class="reason-box">{{ r.reason }}</div>
+
+              @if (r.status !== 'PENDING') {
+                <div class="note muted">
+                  <ion-icon name="time-outline"></ion-icon>
+                  <span>Resuelta el {{ formatDate(r.resolvedAt) }}</span>
+                </div>
+                @if (r.decisionComment) {
+                  <div class="note muted">
+                    <ion-icon name="mail-outline"></ion-icon>
+                    <span>{{ r.decisionComment }}</span>
+                  </div>
+                }
+              }
+            </ion-card-content>
+          </ion-card>
+        }
+      }
+    }
+  </div>
+</ion-content>
+
+
+
+

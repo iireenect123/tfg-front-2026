@@ -1,0 +1,51 @@
+<ion-app>
+  <ion-menu menuId="main-menu" contentId="main-content" type="overlay" [disabled]="!isAppRoute()">
+    <ion-content>
+      @if (isAppRoute()) {
+        <ion-list id="main-menu-list">
+          <div class="menu-brand">
+            <div class="logo-box">
+              <img src="assets/logoRePOC.jpg" alt="Logo RePOC" class="brand-logo" />
+            </div>
+            <div class="menu-brand-text">
+              <ion-list-header>Panel principal</ion-list-header>
+              <ion-note>Repositorio de investigación</ion-note>
+              <p class="user-name">{{ currentUser?.name }}</p>
+            </div>
+          </div>
+
+          @for (p of visiblePages; track p.title) {
+            <ion-menu-toggle autoHide="true">
+              <ion-item
+                routerDirection="root"
+                [routerLink]="[p.url]"
+                lines="none"
+                detail="false"
+                routerLinkActive="selected"
+              >
+                <ion-icon aria-hidden="true" slot="start" [name]="p.icon + '-outline'"></ion-icon>
+                <ion-label>{{ p.title }}</ion-label>
+                @if (isRequestsPage(p.url) && pendingRequests > 0) {
+                  <ion-badge color="danger">{{ pendingRequests }}</ion-badge>
+                }
+              </ion-item>
+            </ion-menu-toggle>
+          }
+
+          <div class="menu-separator"></div>
+
+          <ion-menu-toggle autoHide="true">
+            <ion-item button lines="none" detail="false" class="logout-item" (click)="logout()">
+              <ion-icon aria-hidden="true" slot="start" name="exit-outline"></ion-icon>
+              <ion-label>Cerrar sesión</ion-label>
+            </ion-item>
+          </ion-menu-toggle>
+        </ion-list>
+      }
+    </ion-content>
+  </ion-menu>
+
+  <div class="ion-page" id="main-content">
+    <ion-router-outlet></ion-router-outlet>
+  </div>
+</ion-app>

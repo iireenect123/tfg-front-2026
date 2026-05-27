@@ -1,0 +1,428 @@
+﻿.project-form {
+  display: grid;
+  gap: 16px;
+}
+
+.grid-two {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.radio-block {
+  margin-top: 12px;
+  display: grid;
+  gap: 8px;
+}
+
+.authors-block,
+.areas-block {
+  margin-top: 12px;
+  display: grid;
+  gap: 8px;
+}
+
+.author-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+  align-items: end;
+}
+
+.areas-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.radio-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.radio-item.multiline {
+  align-items: flex-start;
+}
+
+.radio-title {
+  margin: 0;
+  font-weight: 500;
+}
+
+.radio-desc {
+  margin: 2px 0 0;
+  color: #64748b;
+  font-size: 12px;
+}
+
+.upload-zone {
+  margin-top: 8px;
+  border: 2px dashed #cbd5e1;
+  border-radius: 10px;
+  padding: 12px;
+  transition: border-color 0.2s ease;
+}
+
+.upload-zone:hover {
+  border-color: #4f46e5;
+}
+
+.upload-copy {
+  text-align: center;
+  color: #64748b;
+}
+
+.upload-copy ion-icon {
+  font-size: 30px;
+  margin-bottom: 6px;
+}
+
+.upload-zone input {
+  display: block;
+  margin-top: 8px;
+}
+
+.files-section {
+  display: grid;
+  gap: 10px;
+}
+
+.files-label {
+  font-weight: 600;
+}
+
+.files-dropzone {
+  border: 2px dashed #c3ccd8;
+  border-radius: 12px;
+  min-height: 150px;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  gap: 4px;
+  cursor: pointer;
+  background: #fbfdff;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.files-dropzone:hover {
+  border-color: #9eaec5;
+  background: #f7faff;
+}
+
+.files-dropzone ion-icon {
+  font-size: 34px;
+  color: #9ca3af;
+  justify-self: center;
+}
+
+.files-dropzone-title {
+  margin: 0;
+  color: #334155;
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.files-dropzone-help {
+  margin: 0;
+  color: #64748b;
+  font-size: 14px;
+}
+
+.files-dropzone-compact {
+  min-height: 110px;
+  padding: 10px;
+}
+
+.phase-upload-block {
+  margin-top: 8px;
+  display: grid;
+  gap: 8px;
+}
+
+.files-input-hidden {
+  display: none;
+}
+
+.files-list {
+  margin-top: 12px;
+  display: grid;
+  gap: 8px;
+}
+
+.file-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #f8fafc;
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+
+.file-row.existing {
+  background: #eff6ff;
+}
+
+.file-name {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.file-size {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: #64748b;
+}
+
+.actions {
+  display: flex;
+  gap: 10px;
+}
+
+
+.project-form ion-item:has(ion-select) {
+  --background: transparent;
+  --background-hover: transparent;
+  --background-focused: transparent;
+  --ripple-color: transparent;
+  --border-style: none;
+  --padding-start: 0;
+  --inner-padding-end: 0;
+  --inner-padding-top: 0;
+  --inner-padding-bottom: 0;
+  --min-height: 0;
+  --highlight-height: 0;
+  --highlight-color-focused: transparent;
+  --highlight-color-valid: transparent;
+  --highlight-color-invalid: transparent;
+  background: transparent !important;
+}
+
+.project-form ion-item:has(ion-select)::part(native) {
+  background: transparent;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+.project-form ion-item:has(ion-select) ion-label {
+  color: #334155;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.project-form ion-item ion-select {
+  --placeholder-color: #64748b;
+  --placeholder-opacity: 1;
+  --color: #0f172a;
+  --padding-top: 0;
+  --padding-bottom: 0;
+  display: block;
+  width: 100%;
+  background: #ffffff;
+  border: 1px solid #dbe3ee;
+  border-radius: 12px;
+  min-height: 42px;
+  padding: 0 12px;
+  line-height: 42px;
+  font-weight: 600;
+}
+
+.project-form ion-item ion-select::part(icon) {
+  color: #64748b;
+}
+
+.project-form ion-item:has(ion-select):hover {
+  --background: transparent;
+}
+
+.project-form ion-item:has(ion-select):hover ion-select {
+  border-color: #b8c4d6;
+}
+
+.institution-entry-row {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr 1fr auto;
+  gap: 12px;
+  align-items: end;
+}
+
+.institution-entry-actions {
+  align-items: center;
+  min-width: 0;
+}
+
+.create-helper-text {
+  color: #64748b;
+  font-size: 12px;
+}
+
+.coordinator-inline {
+  --padding-start: 0;
+  --inner-padding-end: 0;
+  --background: transparent;
+  width: max-content;
+  max-width: 100%;
+  flex: 0 0 auto;
+}
+
+.coordinator-inline ion-label {
+  white-space: nowrap;
+  min-width: max-content;
+}
+
+.eu-details-block {
+  margin-top: 12px;
+  display: grid;
+  gap: 10px;
+}
+
+.institution-budgets {
+  margin-top: 8px;
+  display: grid;
+  gap: 8px;
+}
+
+.form-error {
+  margin: 0;
+  color: #b91c1c;
+  font-size: 14px;
+}
+
+.form-help {
+  margin: 0;
+  color: #64748b;
+  font-size: 13px;
+}
+
+.required-inline {
+  white-space: nowrap;
+}
+
+.start-date-label {
+  display: block;
+  color: #334155;
+  font-weight: 600;
+  margin: 2px 0 -4px;
+}
+
+@media (max-width: 768px) {
+  .grid-two {
+    grid-template-columns: 1fr;
+  }
+
+  .institution-entry-row {
+    grid-template-columns: 1fr;
+  }
+
+  .actions {
+    flex-direction: column;
+  }
+
+  .institution-entry-actions {
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .institution-entry-actions .coordinator-inline {
+    width: 100%;
+    min-width: 0;
+    align-self: stretch;
+  }
+
+  .institution-entry-actions .coordinator-inline::part(native) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .institution-entry-actions .coordinator-inline ion-label {
+    flex: 1 1 auto;
+    min-width: 0;
+    white-space: nowrap;
+  }
+}
+
+/* Typography system: clear hierarchy without changing layout/logic */
+.project-form {
+  color: #0f172a;
+}
+
+.project-form ion-card-title {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 0.1px;
+  color: #0f172a;
+}
+
+.project-form ion-item ion-label[position='stacked'],
+.project-form ion-item:has(ion-select) ion-label {
+  color: #334155 !important;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.25;
+  
+}
+
+.project-form ion-item ion-input,
+.project-form ion-item ion-textarea,
+.project-form ion-item ion-select {
+  --color: #0f172a;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.project-form ion-item ion-input::part(native),
+.project-form ion-item ion-textarea::part(native),
+.project-form ion-item ion-select::part(text) {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.project-form .start-date-label {
+  color: #334155 !important;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: 0;
+  margin: 0 0 6px;
+  padding: 0;
+}
+
+.project-form .files-label {
+  color: #334155;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.project-form .files-dropzone-title {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.project-form .files-dropzone-help,
+.project-form .form-help,
+.project-form .file-size,
+.project-form .create-helper-text {
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.project-form .file-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.project-form .form-error {
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.project-form ion-button {
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: none;
+}

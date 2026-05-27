@@ -1,0 +1,380 @@
+﻿<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-menu-button></ion-menu-button>
+    </ion-buttons>
+    <ion-title>Estadísticas</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="stats-page">
+  <ion-header collapse="condense">
+    <ion-toolbar>
+      <ion-title size="large">Estadísticas</ion-title>
+    </ion-toolbar>
+  </ion-header>
+
+  <div class="stats-wrapper">
+    <div class="page-copy">
+      <div class="page-copy-head">
+        <div class="page-copy-text">
+          <div class="page-copy-title-row">
+            <div class="page-copy-logo">
+              <img src="assets/logoRePOC.jpg" alt="Logo RePOC" class="hero-logo" />
+            </div>
+            <div class="page-copy-title-text">
+              <h2>Estadísticas</h2>
+              <p>Análisis y métricas globales de todos los proyectos de la plataforma</p>
+            </div>
+          </div>
+         
+        </div>
+
+        <div class="date-filter-box">
+          <ion-label class="date-filter-label">Fecha de comienzo del proyecto (mes y año)</ion-label>
+          <div class="date-filter-row">
+            <span class="date-filter-value">Desde: {{ selectedStartMonthFromLabel }}</span>
+            <div class="date-filter-actions">
+              <ion-datetime-button datetime="stats-start-month-from"></ion-datetime-button>
+              @if (selectedStartMonthFrom) {
+                <button type="button" class="date-clear-btn" (click)="clearStartMonthFrom()" aria-label="Resetear fecha desde">✕</button>
+              }
+            </div>
+          </div>
+          <div class="date-filter-row">
+            <span class="date-filter-value">Hasta: {{ selectedStartMonthToLabel }}</span>
+            <div class="date-filter-actions">
+              <ion-datetime-button datetime="stats-start-month-to"></ion-datetime-button>
+              @if (selectedStartMonthTo) {
+                <button type="button" class="date-clear-btn" (click)="clearStartMonthTo()" aria-label="Resetear fecha hasta">✕</button>
+              }
+            </div>
+          </div>
+          <ion-modal [keepContentsMounted]="true">
+            <ng-template>
+              <ion-datetime
+                id="stats-start-month-from"
+                presentation="month-year"
+                [max]="startMonthFilterMax"
+                [(ngModel)]="selectedStartMonthFrom"
+                (ionChange)="onStartMonthFilterChange()">
+              </ion-datetime>
+            </ng-template>
+          </ion-modal>
+          <ion-modal [keepContentsMounted]="true">
+            <ng-template>
+              <ion-datetime
+                id="stats-start-month-to"
+                presentation="month-year"
+                [max]="startMonthFilterMax"
+                [(ngModel)]="selectedStartMonthTo"
+                (ionChange)="onStartMonthFilterChange()">
+              </ion-datetime>
+            </ng-template>
+          </ion-modal>
+        </div>
+      </div>
+    </div>
+
+    <div class="summary-grid">
+      <ion-card class="summary-card">
+        <ion-card-content style="height: 100%; display: flex; flex-direction: column; justify-content: flex-end;">
+          <div class="summary-body">
+            <div class="summary-icon-box summary-blue">
+              <ion-icon name="document-text-outline"></ion-icon>
+            </div>
+            <div>
+              <p class="summary-label">Total proyectos</p>
+              <p class="summary-value">{{ projectsForStats.length }}</p>
+            </div>
+          </div>
+        </ion-card-content>
+      </ion-card>
+
+      <ion-card class="summary-card">
+        <ion-card-content>
+          <div class="summary-body">
+            <div class="summary-icon-box summary-green">
+              <ion-icon name="people-outline"></ion-icon>
+            </div>
+            <div>
+              <p class="summary-label">Usuarios registrados</p>
+              <p class="summary-value">{{ totalUsers }}</p>
+            </div>
+          </div>
+        </ion-card-content>
+      </ion-card>
+
+      <ion-card class="summary-card">
+        <ion-card-content>
+          <div class="summary-body">
+            <div class="summary-icon-box summary-orange">
+              <ion-icon name="mail-unread-outline"></ion-icon>
+            </div>
+            <div>
+              <p class="summary-label">Solicitudes de acceso</p>
+              <p class="summary-value">{{ totalAccessRequests }}</p>
+            </div>
+          </div>
+        </ion-card-content>
+      </ion-card>
+    </div>
+
+    <div class="top-charts-grid">
+      <ion-card class="monthly-top-card">
+        <ion-card-header>
+          <ion-card-title>Proyectos por año</ion-card-title>
+          <ion-card-subtitle>Según año de solicitud</ion-card-subtitle>
+        </ion-card-header>
+        <ion-card-content>
+          @if (yearData.length) {
+            <div class="year-chart" [ngStyle]="{ 'grid-template-columns': 'repeat(' + yearData.length + ', minmax(0, 1fr))' }">
+              @for (item of yearData; track item.label) {
+                <div class="year-col">
+                  <div class="year-col-track" [style.--bar-height]="yearBarHeight(item.value)">
+                    <span class="year-col-value">{{ item.value }}</span>
+                    @if (item.value > 0) {
+                      <div class="year-col-fill" [style.height]="yearBarHeight(item.value)"></div>
+                    }
+                  </div>
+                  <span class="year-col-label">{{ item.label }}</span>
+                </div>
+              }
+            </div>
+          } @else {
+            <p class="empty">Sin datos</p>
+          }
+        </ion-card-content>
+      </ion-card>
+
+      <div class="access-stack">
+        <ion-card style="width: 82%; margin: 0 auto;">
+          <ion-card-header>
+            <ion-card-title>Tipo de acceso</ion-card-title>
+          </ion-card-header>
+          <ion-card-content>
+            @if (projectsForStats.length) {
+              <div class="access-wrap">
+                <div class="access-pie" [ngStyle]="getAccessPieStyle()"></div>
+                <div class="access-legend">
+                  <div class="legend-row">
+                    <span class="dot blue"></span>
+                    <div>
+                      <p class="access-legend-label">Público</p>
+                      <p class="access-legend-value">{{ accessPublicPercent }}% ({{ accessPublicCount }})</p>
+                    </div>
+                  </div>
+                  <div class="legend-row">
+                    <span class="dot orange"></span>
+                    <div>
+                      <p class="access-legend-label">Bajo petición</p>
+                      <p class="access-legend-value">{{ accessRequestPercent }}% ({{ accessRequestCount }})</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            } @else {
+              <p class="empty">Sin datos</p>
+            }
+          </ion-card-content>
+        </ion-card>
+
+        <ion-card>
+          <ion-card-header>
+            <ion-card-title>Estado de solicitudes</ion-card-title>
+          </ion-card-header>
+          <ion-card-content>
+            <div class="request-status-grid">
+              <div class="request-status-col">
+                <div class="request-status-icon accepted">
+                  <ion-icon name="checkmark-circle-outline" style="font-size: 40px;"></ion-icon>
+                </div>
+                <p class="request-status-label">Aceptadas</p>
+                <p class="request-status-value">{{ acceptedRequestsCount }}</p>
+                <p class="request-status-percent">{{ acceptedRequestsPercent }}%</p>
+              </div>
+
+              <div class="request-status-col">
+                <div class="request-status-icon pending">
+                  <ion-icon name="time-outline" style="font-size: 40px;"></ion-icon>
+                </div>
+                <p class="request-status-label">Pendientes</p>
+                <p class="request-status-value">{{ pendingRequestsCount }}</p>
+                <p class="request-status-percent">{{ pendingRequestsPercent }}%</p>
+              </div>
+
+              <div class="request-status-col">
+                <div class="request-status-icon rejected">
+                  <ion-icon name="close-circle-outline" style="font-size: 40px;"></ion-icon>
+                </div>
+                <p class="request-status-label">Rechazadas</p>
+                <p class="request-status-value">{{ rejectedRequestsCount }}</p>
+                <p class="request-status-percent">{{ rejectedRequestsPercent }}%</p>
+              </div>
+            </div>
+          </ion-card-content>
+        </ion-card>
+      </div>
+
+      <ion-card class="area-card">
+        <ion-card-header>
+          <ion-card-title>Concedidos vs no concedidos por año</ion-card-title>
+        </ion-card-header>
+        <ion-card-content>
+          @if (grantedByYearData.length) {
+            <div style="display: flex; gap: 16px; margin-bottom: 8px;">
+              <div class="legend-row">
+                <span class="dot green"></span>
+                <span>Concedidos</span>
+              </div>
+              <div class="legend-row">
+                <span class="dot red"></span>
+                <span>No concedidos</span>
+              </div>
+            </div>
+
+            <div class="year-chart" [ngStyle]="{ 'grid-template-columns': 'repeat(' + grantedByYearData.length + ', minmax(0, 1fr))' }">
+              @for (item of grantedByYearData; track item.label) {
+                <div class="year-col" style="width: 100%;">
+                  <div class="year-col-track" style="width: 75%; display: flex; flex-direction: column; justify-content: flex-end; align-items: stretch; gap: 2px; background: transparent;">
+                    @if (item.notGranted > 0) {
+                      <div [style.height]="grantedYearBarHeight(item.notGranted)" style="display: flex; align-items: center; justify-content: center; color: #fff; font-size: 11px; font-weight: 700; border-radius: 2px; background: #ef4444;">
+                        <span>{{ item.notGranted }}</span>
+                      </div>
+                    }
+                    @if (item.granted > 0) {
+                      <div [style.height]="grantedYearBarHeight(item.granted)" style="display: flex; align-items: center; justify-content: center; color: #fff; font-size: 11px; font-weight: 700; border-radius: 2px; background: #22c55e;">
+                        <span>{{ item.granted }}</span>
+                      </div>
+                    }
+                  </div>
+                  <span class="year-col-label">{{ item.label }}</span>
+                </div>
+              }
+            </div>
+          } @else {
+            <p class="empty">Sin datos</p>
+          }
+        </ion-card-content>
+      </ion-card>
+    </div>
+
+    <div class="charts-grid">
+      <ion-card class="monthly-card">
+        <ion-card-header>
+          <ion-card-title>Proyectos por mes</ion-card-title>
+          <ion-card-subtitle>Según fecha de comienzo del proyecto</ion-card-subtitle>
+        </ion-card-header>
+        <ion-card-content>
+          <div class="monthly-chart">
+            <svg class="monthly-svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+              <polyline
+                class="monthly-line"
+                [attr.points]="monthlyPolylinePoints"
+                vector-effect="non-scaling-stroke">
+              </polyline>
+            </svg>
+            <div class="monthly-points" aria-hidden="true">
+              @for (point of monthData; track point.label; let idx = $index) {
+                <span class="monthly-point-value" [style.left.%]="monthX(idx)" [style.top.%]="monthY(point.value)">
+                  {{ point.value }}
+                </span>
+                <span class="monthly-point" [style.left.%]="monthX(idx)" [style.top.%]="monthY(point.value)"></span>
+              }
+            </div>
+          </div>
+          <div class="monthly-labels">
+            @for (point of monthData; track point.label) {
+              <span>{{ point.label }}</span>
+            }
+          </div>
+        </ion-card-content>
+      </ion-card>
+
+      <ion-card class="area-by-group-card">
+        <ion-card-header>
+          <ion-card-title>Proyectos por área</ion-card-title>
+  
+        </ion-card-header>
+        <ion-card-content>
+          @if (areaData.length) {
+            <div class="area-bars">
+              @for (item of areaData; track item.label) {
+                <div class="area-row">
+                  <span class="area-label">{{ item.label }}</span>
+                  <div class="area-track">
+                    <div class="area-fill" [style.width]="barWidth(item.value, maxAreaValue)"></div>
+                  </div>
+                  <span class="area-value">{{ item.value }}</span>
+                </div>
+              }
+            </div>
+          } @else {
+            <p class="empty">Sin datos</p>
+          }
+        </ion-card-content>
+      </ion-card>
+    </div>
+
+    <div class="tops-grid">
+      <ion-card class="top-card-owner">
+        <ion-card-header>
+          <ion-card-title>Mayor Presupuesto Individual</ion-card-title>
+          
+        </ion-card-header>
+        <ion-card-content>
+          @if (topProjectsByOwnerBudget.length) {
+            <div class="top-list">
+              @for (project of topProjectsByOwnerBudget; track project.id; let idx = $index) {
+                <div class="top-row">
+                  <div class="rank" [ngClass]="rankClass(idx, 'owner')">{{ idx + 1 }}</div>
+                  <div class="meta">
+                    <div class="top-row-head">
+                      <h4>{{ project.title }}</h4>
+                      <p>{{ project.budgetOwner.toLocaleString() }} €</p>
+                    </div>
+                    <div class="top-row-track">
+                      <div class="top-row-fill"
+                        [style.width]="topProgressWidth(project.budgetOwner, maxTopOwnerBudget)"></div>
+                    </div>
+                  </div>
+                </div>
+              }
+            </div>
+          } @else {
+            <p class="empty">Sin datos</p>
+          }
+        </ion-card-content>
+      </ion-card>
+
+      <ion-card class="top-card-consortium">
+        <ion-card-header>
+          <ion-card-title>Mayor Presupuesto Consorcio</ion-card-title>
+        </ion-card-header>
+        <ion-card-content>
+          @if (topProjectsByTotalBudget.length) {
+            <div class="top-list">
+              @for (project of topProjectsByTotalBudget; track project.id; let idx = $index) {
+                <div class="top-row">
+                  <div class="rank" [ngClass]="rankClass(idx, 'total')">{{ idx + 1 }}</div>
+                  <div class="meta">
+                    <div class="top-row-head">
+                      <h4>{{ project.title }}</h4>
+                      <p>{{ (project.budgetTotal ?? 0).toLocaleString() }} €</p>
+                    </div>
+                    <div class="top-row-track">
+                      <div class="top-row-fill"
+                        [style.width]="topProgressWidth(project.budgetTotal ?? 0, maxTopTotalBudget)"></div>
+                    </div>
+                  </div>
+                </div>
+              }
+            </div>
+          } @else {
+            <p class="empty">Sin datos</p>
+          }
+        </ion-card-content>
+      </ion-card>
+    </div>
+  </div>
+</ion-content>

@@ -1,0 +1,32 @@
+@if (isOpen) {
+  <div class="pin-dialog-backdrop" (click)="handleCancel()">
+    <div class="pin-dialog-card" (click)="$event.stopPropagation()">
+      <div class="pin-dialog-body">
+        <div class="pin-dialog-header">
+          <div class="pin-dialog-icon">
+            <ion-icon name="alert-circle-outline"></ion-icon>
+          </div>
+          <div class="pin-dialog-copy">
+            <h3>{{ title }}</h3>
+            <p>{{ description }}</p>
+          </div>
+        </div>
+
+        <form class="pin-dialog-form" (submit)="handleSubmit($event)">
+          <p class="pin-help">Espera {{ countdownSeconds }}s antes de confirmar la eliminación.</p>
+
+          <div class="pin-dialog-actions">
+            <button type="button" class="btn btn-outline" (click)="handleCancel()">Cancelar</button>
+            <button type="submit" class="btn btn-danger" [disabled]="isConfirmDisabled">
+              @if (isConfirmDisabled) {
+                Confirmar eliminación ({{ countdownSeconds }}s)
+              } @else {
+                Confirmar eliminación
+              }
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+}

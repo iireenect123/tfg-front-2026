@@ -1,0 +1,126 @@
+﻿<ion-content [fullscreen]="true" class="ion-padding register-page">
+  <div
+    class="auth-shell"
+    [class.mobile-layout]="isMobile"
+    [class.tablet-layout]="isTablet"
+    [class.desktop-layout]="isDesktop"
+    [class.wide-layout]="isWide"
+    [class.short-layout]="isShort"
+    [class.tall-layout]="isTall">
+    <ion-card class="auth-card">
+      <div class="auth-hero">
+        <h1>Repositorio de investigación</h1>
+        <p>Plataforma de gestión de proyectos de investigación, innovación y docencia</p>
+      </div>
+
+      <ion-card-content class="auth-content">
+        <h2>Registro</h2>
+
+        <form [formGroup]="registerForm" (ngSubmit)="onRegister()" class="auth-form">
+          <ion-item lines="none" class="input-shell">
+            <ion-input label="Correo electrónico" labelPlacement="stacked" type="email" formControlName="email"></ion-input>
+          </ion-item>
+          <ion-text color="danger" *ngIf="emailInvalid && registerForm.controls.email.errors?.['required']">
+            <p class="input-error">El email es obligatorio.</p>
+          </ion-text>
+          <ion-text
+            color="danger"
+            *ngIf="emailInvalid && (registerForm.controls.email.errors?.['email'] || registerForm.controls.email.errors?.['pattern'])">
+            <p class="input-error">El email no es válido.</p>
+          </ion-text>
+
+          <ion-item lines="none" class="input-shell with-inline-hint">
+            <ion-input label="Nombre completo" labelPlacement="stacked" type="text" formControlName="name"></ion-input>
+          </ion-item>
+          <ion-text color="danger" *ngIf="nameInvalid">
+            <p class="input-error">El nombre es obligatorio.</p>
+          </ion-text>
+
+          <ion-item lines="none" class="input-shell">
+            <ion-input label="Contraseña" labelPlacement="stacked" [type]="showPassword ? 'text' : 'password'" formControlName="password"></ion-input>
+            <ion-button
+              type="button"
+              fill="clear"
+              size="small"
+              class="visibility-btn"
+              slot="end"
+              [attr.aria-label]="showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+              (click)="togglePasswordVisibility()">
+              <ion-icon [name]="showPassword ? 'eye-off-outline' : 'eye-outline'"></ion-icon>
+            </ion-button>
+          </ion-item>
+          <ion-text color="danger" *ngIf="passwordInvalid && registerForm.controls.password.errors?.['required']">
+            <p class="input-error">La contraseña es obligatoria.</p>
+          </ion-text>
+          <p class="password-rule" *ngIf="passwordInvalid && registerForm.controls.password.errors?.['minlength']">
+            * La contraseña debe tener mínimo 8 caracteres.
+          </p>
+          <p class="password-rule" *ngIf="passwordInvalid && registerForm.controls.password.errors?.['pattern']">
+            * La contraseña debe incluir al menos 1 mayúscula y 1 número.
+          </p>
+
+          <ion-item lines="none" class="input-shell">
+            <ion-input label="Confirmar contraseña" labelPlacement="stacked" [type]="showConfirmPassword ? 'text' : 'password'" formControlName="confirmPassword"></ion-input>
+            <ion-button
+              type="button"
+              fill="clear"
+              size="small"
+              class="visibility-btn"
+              slot="end"
+              [attr.aria-label]="showConfirmPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+              (click)="toggleConfirmPasswordVisibility()">
+              <ion-icon [name]="showConfirmPassword ? 'eye-off-outline' : 'eye-outline'"></ion-icon>
+            </ion-button>
+          </ion-item>
+          <ion-text color="danger" *ngIf="confirmPasswordInvalid">
+            <p class="input-error">Debes confirmar la contraseña.</p>
+          </ion-text>
+          <ion-text color="danger" *ngIf="!confirmPasswordInvalid && passwordMismatch">
+            <p class="input-error">Las contraseñas no coinciden.</p>
+          </ion-text>
+
+          <ion-item lines="none" class="terms-shell">
+            <ion-checkbox slot="start" formControlName="termsAccepted"></ion-checkbox>
+            <ion-label>
+              He leído y acepto los
+              <button type="button" class="terms-link" (click)="openTermsModal()">términos de uso y confidencialidad</button>.
+            </ion-label>
+          </ion-item>
+          <ion-text color="danger" *ngIf="termsAcceptedInvalid">
+            <p class="input-error">Debes aceptar los términos de uso y confidencialidad para registrarte.</p>
+          </ion-text>
+
+          <ion-button expand="block" type="submit" class="primary-btn" [disabled]="loadingRegister">
+            {{ loadingRegister ? 'Registrando...' : 'Registrarse' }}
+          </ion-button>
+        </form>
+
+        <ion-text color="danger" *ngIf="errorMessage">
+          <p class="input-error">{{ errorMessage }}</p>
+        </ion-text>
+
+        <ion-button expand="block" fill="clear" size="small" class="secondary-btn" (click)="goToLogin()">
+          ¿Ya tienes cuenta? Ir a Login
+          <ion-icon slot="end" name="log-in-outline"></ion-icon>
+        </ion-button>
+      </ion-card-content>
+    </ion-card>
+  </div>
+
+  <ion-modal cssClass="terms-compact-modal" [isOpen]="termsModalOpen" (didDismiss)="closeTermsModal()">
+    <ng-template>
+      <ion-header>
+        <ion-toolbar>
+          <ion-title>Términos de uso y confidencialidad</ion-title>
+        </ion-toolbar>
+      </ion-header>
+      <ion-content class="ion-padding terms-modal-content">
+        <p class="terms-modal-text">{{ termsModalText }}</p>
+        <div class="terms-modal-actions">
+          <ion-button fill="outline" (click)="closeTermsModal()">Cerrar</ion-button>
+          <ion-button (click)="acceptTermsFromModal()">Aceptar</ion-button>
+        </div>
+      </ion-content>
+    </ng-template>
+  </ion-modal>
+</ion-content>

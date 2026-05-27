@@ -1,0 +1,162 @@
+﻿<ion-content [fullscreen]="true" class="ion-padding login-content">
+  <div
+    class="auth-shell"
+    [class.mobile-layout]="isMobile"
+    [class.tablet-layout]="isTablet"
+    [class.desktop-layout]="isDesktop"
+    [class.wide-layout]="isWide"
+      [class.short-layout]="isShort"
+      [class.tall-layout]="isTall">
+    <ion-card class="auth-card">
+      <div class="auth-hero">
+        <div class="brand-icon">
+          <img src="assets/logoRePOC.jpg" alt="Logo RePOC" class="brand-logo" />
+        </div>
+        <h1>Repositorio de investigación</h1>
+        <p>Plataforma de gestión de proyectos de investigación, innovación y docencia</p>
+      </div>
+
+      <ion-card-content class="auth-content">
+        <h2>Iniciar sesión</h2>
+
+        <ion-text color="success" *ngIf="registrationMessage">
+          <p class="registration-ok">{{ registrationMessage }}</p>
+        </ion-text>
+
+        <form (ngSubmit)="handleLogin($event)" class="auth-form">
+          <ion-item lines="none" class="input-shell">
+            <ion-icon name="mail-outline" slot="start"></ion-icon>
+            <ion-input
+              label="Correo electrónico"
+              labelPlacement="stacked"
+              type="email"
+              name="email"
+              [(ngModel)]="email"
+              placeholder="tu@email.com"
+              required>
+            </ion-input>
+          </ion-item>
+
+          <ion-item lines="none" class="input-shell">
+            <ion-icon name="lock-closed-outline" slot="start"></ion-icon>
+            <ion-input
+              label="Contraseña"
+              labelPlacement="stacked"
+              [type]="showPassword ? 'text' : 'password'"
+              name="password"
+              [(ngModel)]="password"
+              placeholder="Contraseña1!"
+              required>
+            </ion-input>
+            <ion-button
+              type="button"
+              fill="clear"
+              size="small"
+              class="visibility-btn"
+              slot="end"
+              [attr.aria-label]="showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+              (click)="togglePasswordVisibility()">
+              <ion-icon [name]="showPassword ? 'eye-off-outline' : 'eye-outline'"></ion-icon>
+            </ion-button>
+          </ion-item>
+          <button type="button" class="forgot-link" (click)="openForgotPasswordModal()">
+            ¿Has olvidado tu contraseña? Pulsa aquí
+          </button>
+
+          <ion-text color="danger" *ngIf="errorMessage && !showVerificationCta">
+            <p class="input-error">{{ errorMessage }}</p>
+          </ion-text>
+          <div class="verification-box" *ngIf="showVerificationCta">
+            <p class="verification-text">Necesitas verificar tu cuenta antes de iniciar sesión.</p>
+            <ion-button
+              type="button"
+              fill="solid"
+              size="small"
+              class="verification-btn"
+              [disabled]="verificationEmailLoading"
+              (click)="resendVerificationEmail()">
+              {{ verificationEmailLoading ? 'Enviando...' : 'Enviar email de verificación' }}
+            </ion-button>
+            <ion-text color="success" *ngIf="verificationInfoMessage">
+              <p class="registration-ok">{{ verificationInfoMessage }}</p>
+            </ion-text>
+          </div>
+
+          <ion-button expand="block" type="submit" class="primary-btn">Iniciar sesión</ion-button>
+
+          <ion-button expand="block" fill="clear" size="small" class="secondary-btn" (click)="goToRegister()">
+            ¿No tienes cuenta? Ir a Registro
+            <ion-icon slot="end" name="person-add-outline"></ion-icon>
+          </ion-button>
+
+          
+        </form>
+      </ion-card-content>
+    </ion-card>
+  </div>
+
+  <ion-modal [isOpen]="forgotPasswordModalOpen" (didDismiss)="closeForgotPasswordModal()">
+    <ng-template>
+      <ion-content [fullscreen]="true" class="ion-padding login-content forgot-modal-content">
+        <div
+          class="auth-shell"
+          [class.mobile-layout]="isMobile"
+          [class.tablet-layout]="isTablet"
+          [class.desktop-layout]="isDesktop"
+          [class.wide-layout]="isWide"
+          [class.short-layout]="isShort"
+          [class.tall-layout]="isTall">
+          <ion-card class="auth-card">
+            <div class="auth-hero">
+              <div class="brand-icon">
+                <ion-icon name="mail-outline"></ion-icon>
+              </div>
+              <h1>Recuperar contraseña</h1>
+              <p>Le enviaremos las instrucciones por email.</p>
+            </div>
+
+            <ion-card-content class="auth-content">
+              <h2>Restablecer acceso</h2>
+
+              <form (ngSubmit)="submitForgotPassword($event)" class="auth-form" novalidate>
+                <ion-item lines="none" class="input-shell">
+                  <ion-icon name="mail-outline" slot="start"></ion-icon>
+                  <ion-input
+                    label="Correo electrónico"
+                    labelPlacement="stacked"
+                    type="email"
+                    name="forgotPasswordEmail"
+                    [(ngModel)]="forgotPasswordEmail"
+                    placeholder="tu@email.com"
+                    required>
+                  </ion-input>
+                </ion-item>
+                <ion-text color="danger" *ngIf="forgotPasswordEmailFormatInvalid">
+                  <p class="input-error">El email no es válido.</p>
+                </ion-text>
+
+                <ion-text color="danger" *ngIf="forgotPasswordError">
+                  <p class="input-error">{{ forgotPasswordError }}</p>
+                </ion-text>
+                <ion-text color="success" *ngIf="forgotPasswordSuccess">
+                  <p class="registration-ok">{{ forgotPasswordSuccess }}</p>
+                </ion-text>
+
+                <ion-button
+                  expand="block"
+                  type="submit"
+                  class="primary-btn"
+                  [disabled]="forgotPasswordLoading || forgotPasswordEmailFormatInvalid || !forgotPasswordEmail.trim()">
+                  {{ forgotPasswordLoading ? 'Enviando...' : 'Enviar instrucciones' }}
+                </ion-button>
+                <ion-button expand="block" fill="clear" size="small" class="secondary-btn" (click)="closeForgotPasswordModal()" [disabled]="forgotPasswordLoading">
+                  Cerrar
+                </ion-button>
+              </form>
+            </ion-card-content>
+          </ion-card>
+        </div>
+      </ion-content>
+    </ng-template>
+  </ion-modal>
+</ion-content>

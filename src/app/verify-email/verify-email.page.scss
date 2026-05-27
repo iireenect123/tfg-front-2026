@@ -1,0 +1,47 @@
+:host {
+  display: block;
+}
+
+.verify-content {
+  --background: #eef2f6;
+}
+
+.shell {
+  min-height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.card {
+  width: 100%;
+  max-width: 500px;
+  border: 1px solid #d7dde8;
+  border-radius: 14px;
+  box-shadow: 0 10px 22px rgba(15, 23, 42, 0.08);
+}
+
+.content {
+  padding: 18px;
+}
+
+h2 {
+  margin: 0 0 10px;
+  color: #0f172a;
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.message {
+  margin: 0 0 14px;
+  font-size: 14px;
+}
+
+.btn {
+  --background: #0e1926;
+  --background-hover: #1e3146;
+  --background-activated: #1e3146;
+  --color: #ffffff;
+  --border-radius: 10px;
+  text-transform: none;
+}

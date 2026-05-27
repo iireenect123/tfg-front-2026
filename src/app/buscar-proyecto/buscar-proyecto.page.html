@@ -1,0 +1,555 @@
+﻿<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-menu-button></ion-menu-button>
+    </ion-buttons>
+    <ion-title>Buscar Proyectos</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="search-page">
+  <ion-header collapse="condense">
+    <ion-toolbar>
+      <ion-title size="large">Buscar Proyectos</ion-title>
+    </ion-toolbar>
+  </ion-header>
+
+  <div class="search-wrapper">
+    <section class="search-hero">
+      <div class="search-hero-inner">
+        <div class="page-copy">
+          <div class="page-copy-logo">
+            <img src="assets/logoRePOC.jpg" alt="Logo RePOC" class="hero-logo" />
+          </div>
+          <div class="page-copy-text">
+            <h2>Buscar Proyectos</h2>
+            <p>Explora el repositorio de proyectos de investigación</p>
+          </div>
+        </div>
+
+        <ion-card>
+          <ion-card-content>
+            <div class="search-row">
+              <ion-item class="search-input" lines="none">
+                <ion-icon slot="start" name="search-outline"></ion-icon>
+                <ion-input
+                  [(ngModel)]="searchTerm"
+                  (ionInput)="applyFilters()"
+                  placeholder="Buscar por título, resumen, programa, autor o institución">
+                </ion-input>
+              </ion-item>
+
+              <ion-button class="filters-btn" [fill]="showFilters ? 'solid' : 'outline'" (click)="toggleFilters()">
+                <ion-icon slot="start" name="filter-outline"></ion-icon>
+                Filtros
+                @if (activeFiltersCount > 0) {
+                  <ion-badge color="light" class="filters-badge">{{ activeFiltersCount }}</ion-badge>
+                }
+              </ion-button>
+            </div>
+
+            @if (showFilters) {
+              <div class="filters-panel">
+                <ion-item>
+                  <ion-label>Año</ion-label>
+                  <ion-select [(ngModel)]="selectedYear" (ionChange)="applyFilters()" interface="popover">
+                    <ion-select-option value="all">Todos</ion-select-option>
+                    @for (year of years; track year) {
+                      <ion-select-option [value]="year.toString()">{{ year }}</ion-select-option>
+                    }
+                  </ion-select>
+                </ion-item>
+
+                <ion-item>
+                  <ion-label>Estado</ion-label>
+                  <ion-select [(ngModel)]="selectedGranted" (ionChange)="applyFilters()" interface="popover">
+                    <ion-select-option value="all">Todos</ion-select-option>
+                    <ion-select-option value="true">Concedido</ion-select-option>
+                    <ion-select-option value="false">No concedido</ion-select-option>
+                  </ion-select>
+                </ion-item>
+
+                <ion-item>
+                  <ion-label>Acceso</ion-label>
+                  <ion-select [(ngModel)]="selectedAccessMode" (ionChange)="applyFilters()" interface="popover">
+                    <ion-select-option value="all">Todos</ion-select-option>
+                    <ion-select-option value="PUBLIC">Público</ion-select-option>
+                    <ion-select-option value="REQUEST">Bajo petición</ion-select-option>
+                  </ion-select>
+                </ion-item>
+
+                <ion-item>
+                  <ion-label>Areas</ion-label>
+                  <ion-select
+                    [(ngModel)]="selectedAreaIds"
+                    (ionChange)="onAreaFilterChange()"
+                    interface="popover"
+                    [multiple]="true">
+                    @for (area of areasCatalog; track area.id) {
+                      <ion-select-option [value]="area.id">{{ area.name }}</ion-select-option>
+                    }
+                  </ion-select>
+                </ion-item>
+
+                <ion-item>
+                  <ion-label>Ambito</ion-label>
+                  <ion-select [(ngModel)]="selectedFundingCategory" (ionChange)="applyFilters()" interface="popover">
+                    <ion-select-option value="all">Todos</ion-select-option>
+                    <ion-select-option [value]="fundingCategory.NATIONAL">Nacional</ion-select-option>
+                    <ion-select-option [value]="fundingCategory.EU">Internacional - UE</ion-select-option>
+                    <ion-select-option [value]="fundingCategory.INT_OTHER">Internacional - Otros (no UE)</ion-select-option>
+                    <ion-select-option [value]="fundingCategory.FOUNDATION">Fundaciones</ion-select-option>
+                    <ion-select-option [value]="fundingCategory.OTHER">Otros</ion-select-option>
+                  </ion-select>
+                </ion-item>
+
+            @if (showEuFilters) {
+              <ion-item lines="none">
+                <ion-label><strong>Filtros UE</strong></ion-label>
+              </ion-item>
+
+              <ion-item>
+                <ion-label position="stacked">Call code</ion-label>
+                <ion-input
+                  [(ngModel)]="euCallCodeFilter"
+                  (ionInput)="applyFilters()"
+                  placeholder="Ej: HORIZON-CL5-2027-07">
+                </ion-input>
+              </ion-item>
+
+              <ion-item>
+                <ion-label position="stacked">Topic code</ion-label>
+                <ion-input
+                  [(ngModel)]="euTopicCodeFilter"
+                  (ionInput)="applyFilters()"
+                  placeholder="Ej: HORIZON-CL5-2027-07-D3-17">
+                </ion-input>
+              </ion-item>
+
+              <ion-item>
+                <ion-label>Tipo de acción</ion-label>
+                <ion-select [(ngModel)]="selectedEuActionType" (ionChange)="applyFilters()" interface="popover">
+                  <ion-select-option value="all">Todos</ion-select-option>
+                  <ion-select-option value="RIA">RIA</ion-select-option>
+                  <ion-select-option value="IA">IA</ion-select-option>
+                  <ion-select-option value="CSA">CSA</ion-select-option>
+                  <ion-select-option value="OTHER">OTHER</ion-select-option>
+                </ion-select>
+              </ion-item>
+
+              <ion-item>
+                <ion-label>Modelo</ion-label>
+                <ion-select [(ngModel)]="selectedEuStageModel" (ionChange)="applyFilters()" interface="popover">
+                  <ion-select-option value="all">Todos</ion-select-option>
+                  <ion-select-option value="SINGLE">SINGLE</ion-select-option>
+                  <ion-select-option value="TWO">TWO</ion-select-option>
+                </ion-select>
+              </ion-item>
+
+              <p class="results-count">Estos filtros aplican solo a proyectos con programa UE.</p>
+            }
+
+            <ion-item>
+              <ion-label>Tipo de proyecto</ion-label>
+              <ion-select [(ngModel)]="selectedConsortium" (ionChange)="applyFilters()" interface="popover">
+                <ion-select-option value="all">Todos</ion-select-option>
+                <ion-select-option value="individual">Individual</ion-select-option>
+                <ion-select-option value="consortium">Consorcio</ion-select-option>
+              </ion-select>
+            </ion-item>
+
+            <div class="budget-row">
+              <ion-item>
+                <ion-label position="stacked">Presupuesto mínimo</ion-label>
+                <ion-input
+                  type="number"
+                  [ngModel]="budgetMin"
+                  (ngModelChange)="onBudgetMinChange($event)"
+                  min="0"
+                  step="1"
+                  placeholder="Ej: 10000">
+                </ion-input>
+              </ion-item>
+
+              <ion-item>
+                <ion-label position="stacked">Presupuesto maximo</ion-label>
+                <ion-input
+                  type="number"
+                  [ngModel]="budgetMax"
+                  (ngModelChange)="onBudgetMaxChange($event)"
+                  min="0"
+                  step="1"
+                  placeholder="Ej: 200000">
+                </ion-input>
+              </ion-item>
+            </div>
+
+            @if (activeFiltersCount > 0) {
+              <div class="clear-filters">
+                <ion-button fill="clear" size="small" (click)="clearFilters()">
+                  <ion-icon slot="start" name="close-outline"></ion-icon>
+                  Limpiar filtros
+                </ion-button>
+              </div>
+            }
+              </div>
+            }
+          </ion-card-content>
+        </ion-card>
+      </div>
+    </section>
+
+    @if (errorMessage) {
+      <p class="results-count">{{ errorMessage }}</p>
+    } @else {
+      <p class="results-count">{{ getProjectCountLabel() }}</p>
+    }
+    <div class="results-list">
+      @for (project of filteredProjects; track project.id) {
+        <ion-card class="project-card" (click)="onProjectOpenRequested(project)">
+          <div class="project-header">
+            <div class="card-head-row">
+              <div class="card-head-copy">
+                <div class="chips-row">
+                  @for (group of areaGroupNames(project); track group) {
+                    <ion-badge class="status-chip type-chip">
+                      {{ group }}
+                    </ion-badge>
+                  }
+                  <ion-badge class="status-chip" [class.granted-chip]="project.isGranted" [class.not-granted-chip]="!project.isGranted">
+                    <ion-icon [name]="project.isGranted ? 'checkmark-circle-outline' : 'close-circle-outline'"></ion-icon>
+                    {{ project.isGranted ? 'Concedido' : 'No concedido' }}
+                  </ion-badge>
+                </div>
+                <ion-card-title>{{ project.title }}</ion-card-title>
+                <p class="project-abstract">{{ project.abstractText?.trim() || 'Sin descripción disponible.' }}</p>
+              </div>
+              <div style="display:flex;align-items:flex-start;gap:8px;" (click)="$event.stopPropagation()">
+                @if (isOwnProject(project)) {
+                  <ion-badge class="status-chip own-project-chip">
+                    Mi proyecto
+                  </ion-badge>
+                }
+                @if (user?.role === 'admin') {
+                  <div class="own-actions">
+                    <ion-button
+                      fill="solid"
+                      size="small"
+                      color="danger"
+                      (click)="openDeleteModal(project)"
+                      aria-label="Eliminar proyecto">
+                      <ion-icon name="trash-outline"></ion-icon>
+                    </ion-button>
+                  </div>
+                }
+              </div>
+            </div>
+          </div>
+
+          <ion-card-content>
+            <div class="info-grid">
+              <div class="info-item">
+                <div class="info-icon">
+                  <ion-icon name="people-outline"></ion-icon>
+                </div>
+                <div>
+                  <span>Autores</span>
+                  <p>{{ authorsText(project) }}</p>
+                </div>
+              </div>
+              <div class="info-item">
+                <div class="info-icon">
+                  <ion-icon name="briefcase-outline"></ion-icon>
+                </div>
+                <div>
+                  <span>Organismo Financiador</span>
+                  <p>{{ programText(project) }}</p>
+                </div>
+              </div>
+              <div class="info-item">
+                <div class="info-icon">
+                  <ion-icon name="cash-outline"></ion-icon>
+                </div>
+                <div>
+                  <span>Presupuesto institución</span>
+                  <p>{{ project.budgetOwner.toLocaleString() }}€</p>
+                </div>
+              </div>
+              <div class="info-item">
+                <div class="info-icon">
+                  <ion-icon name="calendar-outline"></ion-icon>
+                </div>
+                <div>
+                  <span>Año del Proyecto</span>
+                  <p>{{ project.requestYear }}</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="detail-row">
+              <span>Áreas de conocimiento</span>
+              <div class="area-tags">
+                @for (areaName of areaNamesOrFallback(project); track areaName) {
+                  <span class="area-tag" [class.empty]="areaName === 'Sin areas'">{{ areaName }}</span>
+                }
+              </div>
+            </div>
+
+            <div class="detail-row">
+              <span>Instituciones</span>
+              <p>{{ institutionsText(project) }}</p>
+            </div>
+
+            <div class="access-actions-row">
+              <div class="access-summary">
+                <div class="access-icon">
+                  <ion-icon [name]="project.accessMode === 'PUBLIC' ? 'lock-open-outline' : 'lock-closed-outline'"></ion-icon>
+                </div>
+                <div>
+                  <p class="access-title">{{ accessLabel(project.accessMode) }}</p>
+                  <p class="access-copy">
+                    {{ project.accessMode === 'PUBLIC'
+                      ? 'Los usuarios pueden acceder sin aprobacion manual.'
+                      : 'Los usuarios deben solicitar permiso para acceder.' }}
+                  </p>
+                </div>
+              </div>
+              <div class="buttons" (click)="$event.stopPropagation()">
+                <div class="details-access-wrap">
+                  @if (!hasPendingAccessRequest(project)) {
+                    @if (canRequestAccess(project)) {
+                      <ion-button class="details-btn" fill="outline" size="small" (click)="handleDownload(project)">
+                        <ion-icon slot="start" name="lock-closed-outline"></ion-icon>
+                        Solicitar acceso
+                      </ion-button>
+                    } @else {
+                      <ion-button class="details-btn" fill="outline" size="small" (click)="onProjectOpenRequested(project)">
+                        <ion-icon slot="start" name="eye-outline"></ion-icon>
+                        {{ isOwnProject(project) ? 'Acceder' : 'Ver detalles' }}
+                      </ion-button>
+                    }
+                  }
+                  @if (hasApprovedAccess(project)) {
+                    <span class="approved-access-badge">Acceso concedido</span>
+                  }
+                  @if (hasPendingAccessRequest(project)) {
+                    <span class="pending-access-badge">Acceso solicitado</span>
+                  }
+                  @if (!hasPendingAccessRequest(project) && hasRejectedAccessRequest(project)) {
+                    <span class="rejected-access-badge">Acceso rechazado</span>
+                  }
+                </div>
+
+              </div>
+            </div>
+          </ion-card-content>
+        </ion-card>
+      }
+      @if (filteredProjects.length === 0) {
+        <ion-card>
+          <ion-card-content class="empty-state">
+            <ion-icon name="search-outline"></ion-icon>
+            <h3>No se encontraron proyectos</h3>
+            <p>Intenta ajustar los filtros de búsqueda</p>
+          </ion-card-content>
+        </ion-card>
+      }
+    </div>
+  </div>
+
+  <ion-modal cssClass="project-details-modal" [isOpen]="showDetailsModal" (didDismiss)="closeDetailsModal()">
+    <ng-template>
+      @if (selectedProject) {
+        <div class="project-details-shell">
+          <div class="project-details-header">
+            <div class="details-header-actions">
+              <span class="details-published-at">Publicado el {{ projectPublishedAtLabel(selectedProject) }}</span>
+              <button type="button" class="details-close-btn" (click)="closeDetailsModal()" aria-label="Cerrar detalles">
+                <ion-icon name="close-outline"></ion-icon>
+              </button>
+            </div>
+
+            <div class="chips-row">
+              @for (group of areaGroupNames(selectedProject); track group) {
+                <span class="status-chip type-chip">
+                  {{ group }}
+                </span>
+              }
+              <span class="status-chip" [class.granted-chip]="selectedProject.isGranted" [class.not-granted-chip]="!selectedProject.isGranted">
+                <ion-icon [name]="selectedProject.isGranted ? 'checkmark-circle-outline' : 'close-circle-outline'"></ion-icon>
+                {{ selectedProject.isGranted ? 'Concedido' : 'No concedido' }}
+              </span>
+            </div>
+
+            <h2>{{ selectedProject.title }}</h2>
+          </div>
+
+          <div class="project-details-body">
+            <section class="details-section summary-section">
+              <p>{{ selectedProject.abstractText?.trim() || 'Sin descripción disponible.' }}</p>
+            </section>
+
+            <div class="details-meta-row">
+              <div class="details-meta-pill">
+                <ion-icon name="calendar-outline"></ion-icon>
+                <span>Año de convocatoria: {{ selectedProject.requestYear }}</span>
+              </div>
+              <div class="details-meta-pill">
+                <ion-icon name="calendar-outline"></ion-icon>
+                <span>Comienzo de proyecto: {{ formatProjectStartDate(selectedProject.startDate) }}</span>
+              </div>
+              <div class="details-meta-pill">
+                <ion-icon name="cash-outline"></ion-icon>
+                <span>Presupuesto: {{ selectedProject.budgetOwner.toLocaleString() }}€</span>
+              </div>
+            </div>
+
+            <div class="details-kpi-grid">
+              <div class="details-kpi-item">
+                <div class="details-kpi-icon">
+                  <ion-icon name="person-outline"></ion-icon>
+                </div>
+                <div>
+                  <span>Autores</span>
+                  <p>{{ authorsText(selectedProject) }}</p>
+                </div>
+              </div>
+              <div class="details-kpi-item">
+                <div class="details-kpi-icon">
+                  <ion-icon name="briefcase-outline"></ion-icon>
+                </div>
+                <div>
+                  <span>Programa</span>
+                  <p>{{ programText(selectedProject) }}</p>
+                </div>
+              </div>
+            </div>
+
+            @if (hasEuDetails(selectedProject)) {
+              <section class="details-section">
+                <h4>Detalles UE</h4>
+                <p><strong>Call name:</strong> {{ selectedProject.euCallName?.trim() || '-' }}</p>
+                <p><strong>Call code:</strong> {{ selectedProject.euCallCode?.trim() || '-' }}</p>
+                <p><strong>Topic name:</strong> {{ selectedProject.euTopicTitle?.trim() || '-' }}</p>
+                <p><strong>Topic code:</strong> {{ selectedProject.euTopicCode?.trim() || '-' }}</p>
+              </section>
+            }
+
+            <section class="details-section">
+              <h4>Instituciones</h4>
+              <p> {{ institutionsText(selectedProject) }}</p>
+              @if (selectedProject.isConsortium && selectedProject.budgetTotal !== null) {
+                <p><strong>Presupuesto total:</strong> {{ selectedProject.budgetTotal.toLocaleString() }}€</p>
+              }
+            </section>
+
+            <section class="details-section">
+              <h4>Áreas de conocimiento</h4>
+              <div class="area-tags">
+                @for (areaName of areaNamesOrFallback(selectedProject); track areaName) {
+                  <span class="area-tag" [class.empty]="areaName === 'Sin areas'">{{ areaName }}</span>
+                }
+              </div>
+            </section>
+
+            <section class="details-section">
+              <h4>Archivos del proyecto</h4>
+              @if (loadingProjectFiles) {
+                <p class="muted">Cargando archivos...</p>
+              } @else if (projectFilesError) {
+                <ion-text color="danger">{{ projectFilesError }}</ion-text>
+              } @else if (projectFiles.length === 0) {
+                <p class="muted">Este proyecto no tiene archivos subidos.</p>
+              } @else {
+                <div class="details-files-list">
+                  @for (file of projectFiles; track file.id) {
+                    <div class="details-file-item">
+                      <div class="details-file-copy">
+                        <p class="details-file-name">{{ file.originalFilename }}</p>
+                        <span>{{ formatFileSize(file.sizeBytes) }}</span>
+                      </div>
+                      <ion-button
+                        class="details-btn"
+                        fill="outline"
+                        size="small"
+                        [disabled]="downloadingFileId === file.id"
+                        (click)="downloadProjectFile(file)">
+                        <ion-icon slot="start" name="download-outline"></ion-icon>
+                        {{ downloadingFileId === file.id ? 'Descargando...' : 'Descargar' }}
+                      </ion-button>
+                    </div>
+                  }
+                </div>
+              }
+              @if (downloadFileError) {
+                <ion-text color="danger">{{ downloadFileError }}</ion-text>
+              }
+            </section>
+          </div>
+        </div>
+      }
+    </ng-template>
+  </ion-modal>
+
+  <ion-modal cssClass="access-request-modal-subtle" [isOpen]="showAccessModal" (didDismiss)="closeAccessModal()">
+    <ng-template>
+      <ion-header>
+        <ion-toolbar>
+          <ion-title>Solicitar Acceso</ion-title>
+          <ion-buttons slot="end">
+            <ion-button (click)="closeAccessModal()">Cerrar</ion-button>
+          </ion-buttons>
+        </ion-toolbar>
+      </ion-header>
+
+      <ion-content class="modal-content">
+        <ion-card>
+          <ion-card-content>
+            <p>
+              Este proyecto requiere aprobación del autor para acceder a los documentos.
+              Explica brevemente por qué necesitas acceso.
+            </p>
+
+            <ion-item>
+              <ion-label position="stacked">Motivo de la solicitud</ion-label>
+              <ion-textarea
+                [(ngModel)]="accessReason"
+                rows="4"
+                placeholder="Describe brevemente tu motivo de acceso">
+              </ion-textarea>
+            </ion-item>
+
+            <div class="access-actions">
+              <ion-button fill="outline" (click)="closeAccessModal()">Cancelar</ion-button>
+              <ion-button (click)="submitAccessRequest()" [disabled]="!accessReason.trim() || sendingAccessRequest">
+                {{ sendingAccessRequest ? 'Enviando...' : 'Enviar solicitud' }}
+              </ion-button>
+            </div>
+
+            @if (accessRequestError) {
+              <ion-text color="danger">{{ accessRequestError }}</ion-text>
+            }
+            @if (accessRequestMessage) {
+              <ion-text color="success">{{ accessRequestMessage }}</ion-text>
+            }
+          </ion-card-content>
+        </ion-card>
+      </ion-content>
+    </ng-template>
+  </ion-modal>
+
+  <app-admin-pin-dialog
+    [isOpen]="showDeleteModal"
+    title="Eliminar Proyecto"
+    [description]="deleteDialogDescription"
+    (closed)="closeDeleteModal()"
+    (confirmed)="confirmDeleteProject()">
+  </app-admin-pin-dialog>
+</ion-content>
+
+
+
+
+
+
+

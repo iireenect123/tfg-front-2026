@@ -1,0 +1,118 @@
+﻿<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-menu-button></ion-menu-button>
+    </ion-buttons>
+    <ion-title>Gestión de Usuarios</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="users-page">
+  <ion-header collapse="condense">
+    <ion-toolbar>
+      <ion-title size="large">Gestión de Usuarios</ion-title>
+    </ion-toolbar>
+  </ion-header>
+
+  <div class="users-wrapper">
+    <section class="intro">
+      <h2>Gestión de Usuarios</h2>
+      <p>Visualiza y gestiona todos los usuarios de la plataforma.</p>
+    </section>
+
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>Buscar Usuarios</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <ion-item lines="none" class="search-item">
+          <ion-icon name="search-outline" slot="start"></ion-icon>
+          <ion-input
+            [(ngModel)]="searchQuery"
+            placeholder="Buscar por nombre o email">
+          </ion-input>
+        </ion-item>
+      </ion-card-content>
+    </ion-card>
+
+    @if (errorMessage) {
+      <ion-item lines="none" class="error-item">
+        <ion-label color="danger">{{ errorMessage }}</ion-label>
+      </ion-item>
+    }
+
+    <div class="meta-row">
+      <p>
+        {{ filteredUsers.length }} usuario{{ filteredUsers.length !== 1 ? 's' : '' }}
+        encontrado{{ filteredUsers.length !== 1 ? 's' : '' }}
+      </p>
+      <ion-button fill="outline" size="small" (click)="loadUsers()" [disabled]="isLoading">
+        Recargar
+      </ion-button>
+    </div>
+
+    @if (filteredUsers.length > 0) {
+      <ion-list lines="none" class="users-list">
+        @for (user of filteredUsers; track user.id) {
+          <ion-card class="user-card">
+            <ion-card-content>
+              <div class="user-row">
+                <div class="user-main">
+                  <div class="avatar" [ngClass]="roleClass(user.role)">
+                    <ion-icon name="person-outline"></ion-icon>
+                  </div>
+
+                  <div class="user-info">
+                    <div class="name-row">
+                      <h3>{{ displayName(user) }}</h3>
+                      <ion-badge [ngClass]="roleClass(user.role)">{{ roleLabel(user.role) }}</ion-badge>
+                    </div>
+                    <p>{{ user.email }}</p>
+                  </div>
+                </div>
+
+                <div class="actions">
+                  @if ((user.role ?? '').toUpperCase() !== 'ADMIN') {
+                    <ion-button fill="outline" size="small" (click)="openUserProjects(user)">
+                      Ver Proyectos
+                      <ion-icon slot="end" name="chevron-forward-outline"></ion-icon>
+                    </ion-button>
+                  }
+
+                  @if (canDelete(user)) {
+                    <ion-button
+                      fill="clear"
+                      color="danger"
+                      size="small"
+                      (click)="openDeleteDialog(user)"
+                      aria-label="Eliminar usuario">
+                      <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+                    </ion-button>
+                  }
+                </div>
+              </div>
+            </ion-card-content>
+          </ion-card>
+        }
+      </ion-list>
+    } @else {
+      <ion-card>
+        <ion-card-content class="empty-state">
+          <ion-icon name="search-outline"></ion-icon>
+          <h3>No se encontraron usuarios</h3>
+          <p>Prueba con otros términos de búsqueda.</p>
+        </ion-card-content>
+      </ion-card>
+    }
+  </div>
+
+  <app-admin-pin-dialog
+    [isOpen]="isDeleteDialogOpen"
+    [title]="deleteDialogTitle"
+    [description]="deleteDialogDescription"
+    (closed)="closeDeleteDialog()"
+    (confirmed)="confirmDeleteWithPin()">
+  </app-admin-pin-dialog>
+</ion-content>
+
+

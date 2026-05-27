@@ -1,0 +1,433 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-menu-button></ion-menu-button>
+    </ion-buttons>
+    <ion-title>Mi Perfil</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="profile-page">
+  <ion-header collapse="condense">
+    <ion-toolbar>
+      <ion-title size="large">Mi Perfil</ion-title>
+    </ion-toolbar>
+  </ion-header>
+
+  @if (user) {
+    <div class="profile-shell">
+      <section class="profile-hero">
+        <div class="profile-avatar" aria-hidden="true">{{ userInitials }}</div>
+
+        <div class="profile-main-copy">
+          @if (!isEditingProfile) {
+            <h1>{{ user.name }}</h1>
+            <p class="email">{{ user.email }}</p>
+          } @else {
+            <div class="profile-edit-form">
+              <label for="profile-full-name">Nuevo nombre completo</label>
+              <input id="profile-full-name" type="text" [(ngModel)]="editFullName" />
+
+              <label for="profile-email">Nuevo correo electronico</label>
+              <input id="profile-email" type="email" [(ngModel)]="editEmail" />
+              @if (showEmailRule) {
+                <p class="password-rule">* El email debe tener formato valido (ejemplo@dominio.com).</p>
+              }
+
+              @if (!showPasswordEditFields) {
+                <button type="button" class="password-change-link" (click)="enablePasswordEdit()">
+                  ¿Cambiar la contrasena? Pulsa aqui
+                </button>
+              } @else {
+                <label for="profile-password">Nueva contrasena</label>
+                <div class="password-input-wrap">
+                  <input
+                    id="profile-password"
+                    [type]="showNewPassword ? 'text' : 'password'"
+                    [(ngModel)]="editPassword"
+                    placeholder="Dejar en blanco para no cambiar" />
+                  <button type="button" class="password-toggle-btn" (click)="toggleNewPasswordVisibility()" [attr.aria-label]="showNewPassword ? 'Ocultar contrasena' : 'Mostrar contrasena'">
+                    <ion-icon [name]="showNewPassword ? 'eye-off-outline' : 'eye-outline'"></ion-icon>
+                  </button>
+                </div>
+                @if (showPasswordRules && passwordRuleMinLengthPending) {
+                  <p class="password-rule">* La contrasena debe tener minimo 8 caracteres.</p>
+                }
+                @if (showPasswordRules && passwordRulePatternPending) {
+                  <p class="password-rule">* La contrasena debe incluir al menos 1 mayuscula y 1 numero.</p>
+                }
+
+                <label for="profile-password-confirm">Confirmar nueva contrasena</label>
+                <div class="password-input-wrap">
+                  <input
+                    id="profile-password-confirm"
+                    [type]="showConfirmPassword ? 'text' : 'password'"
+                    [(ngModel)]="editConfirmPassword"
+                    placeholder="Dejar en blanco para no cambiar" />
+                  <button type="button" class="password-toggle-btn" (click)="toggleConfirmPasswordVisibility()" [attr.aria-label]="showConfirmPassword ? 'Ocultar confirmacion de contrasena' : 'Mostrar confirmacion de contrasena'">
+                    <ion-icon [name]="showConfirmPassword ? 'eye-off-outline' : 'eye-outline'"></ion-icon>
+                  </button>
+                </div>
+                @if (passwordMismatchLive) {
+                  <p class="password-rule error">* Las contrasenas no coinciden.</p>
+                }
+              }
+            </div>
+          }
+        </div>
+
+        @if (!isEditingProfile) {
+          <ion-button class="edit-profile-btn" fill="solid" size="default" (click)="startEditingProfile()">Editar perfil</ion-button>
+        } @else {
+          <div class="edit-actions">
+            <ion-button class="edit-profile-btn" fill="solid" size="default" [disabled]="!canSaveProfileChanges" (click)="saveProfileChanges()">
+              {{ savingProfile ? 'Guardando...' : 'Guardar cambios' }}
+            </ion-button>
+            <ion-button class="edit-cancel-btn" fill="outline" size="default" [disabled]="savingProfile" (click)="cancelEditingProfile()">
+              Cancelar
+            </ion-button>
+          </div>
+        }
+      </section>
+
+      @if (profileSaveError) {
+        <p class="profile-feedback error">{{ profileSaveError }}</p>
+      }
+      @if (profileSaveSuccess) {
+        <p class="profile-feedback success">{{ profileSaveSuccess }}</p>
+      }
+
+      @if (user.role !== 'admin') {
+        <section class="profile-card history-filter-card">
+          <h2>Mis proyectos</h2>
+
+          <div class="projects-table-wrap">
+            <table class="projects-table">
+              <thead>
+                <tr>
+                  <th>Titulo</th>
+                  <th>Tipo</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody>
+                @if (loadingProjects) {
+                  <tr>
+                    <td colspan="3">Cargando proyectos...</td>
+                  </tr>
+                } @else if (profileProjects.length === 0) {
+                  <tr>
+                    <td colspan="3">No tienes proyectos creados.</td>
+                  </tr>
+                } @else {
+                  @for (project of profileProjects; track project.id ?? project.title) {
+                    <tr>
+                      <td>{{ project.title }}</td>
+                      <td>{{ projectTypeLabel(project) }}</td>
+                      <td class="actions-cell">
+                        <ion-button size="small" fill="solid" (click)="goToMisProyectos()">Ver</ion-button>
+                      </td>
+                    </tr>
+                  }
+                }
+              </tbody>
+            </table>
+          </div>
+        </section>
+      }
+
+      @if (user.role === 'admin') {
+        <section class="profile-card">
+          <div class="history-filter-wrap">
+            <span class="history-filter-caption">Mes de eliminación</span>
+            <div class="history-filter-row">
+              <span class="history-filter-value">{{ deletedHistoryMonthFilterLabel }}</span>
+              <div class="history-filter-actions">
+                <ion-datetime-button datetime="deleted-history-month-filter"></ion-datetime-button>
+                @if (deletedHistoryMonthFilter) {
+                  <button type="button" class="history-clear-btn" (click)="clearDeletedHistoryMonthFilter()">✕</button>
+                }
+              </div>
+            </div>
+          </div>
+          <ion-modal [keepContentsMounted]="true">
+            <ng-template>
+              <ion-datetime
+                id="deleted-history-month-filter"
+                presentation="month-year"
+                [max]="deletedHistoryFilterMax"
+                [(ngModel)]="deletedHistoryMonthFilter"
+                (ionChange)="onDeletedHistoryMonthFilterChange()">
+              </ion-datetime>
+            </ng-template>
+          </ion-modal>
+        </section>
+
+        <section class="profile-card">
+          <h2>Histórico de proyectos eliminados</h2>
+          <p class="history-subtitle">Listado de proyectos eliminados del sistema.</p>
+
+          <div class="projects-table-wrap">
+            <table class="projects-table">
+              <thead>
+                <tr>
+                  <th>Título</th>
+                  <th>Tipo</th>
+                  <th>Autor</th>
+                  <th>Fecha de eliminación</th>
+                </tr>
+              </thead>
+              <tbody>
+                @if (loadingDeletedHistory) {
+                  <tr>
+                    <td colspan="4">Cargando histórico...</td>
+                  </tr>
+                } @else if (filteredDeletedProjectsHistory.length === 0) {
+                  <tr>
+                    <td colspan="4">No hay proyectos eliminados.</td>
+                  </tr>
+                } @else {
+                  @for (project of visibleDeletedProjectsHistory; track project.id ?? project.title) {
+                    <tr>
+                      <td>{{ project.title }}</td>
+                      <td>{{ projectTypeLabel(project) }}</td>
+                      <td>{{ deletedProjectAuthorName(project) }}</td>
+                      <td>{{ formatDeletedAtLabel(project.deletedAt) }}</td>
+                    </tr>
+                  }
+                }
+              </tbody>
+            </table>
+          </div>
+          @if (canLoadMoreDeletedProjects) {
+            <div class="history-load-more-wrap">
+              <ion-button fill="outline" size="small" (click)="loadMoreDeletedProjects()">Ver más</ion-button>
+            </div>
+          }
+        </section>
+
+        <section class="profile-card">
+          <h2>Histórico de usuarios eliminados</h2>
+          <p class="history-subtitle">Listado de usuarios eliminados del sistema.</p>
+
+          <div class="projects-table-wrap">
+            <table class="projects-table users-history-table">
+              <thead>
+                <tr>
+                  <th>Nombre</th>
+                  <th>Correo</th>
+                  <th>Fecha de eliminación</th>
+                </tr>
+              </thead>
+              <tbody>
+                @if (loadingDeletedHistory) {
+                  <tr>
+                    <td colspan="3">Cargando histórico...</td>
+                  </tr>
+                } @else if (filteredDeletedUsersHistory.length === 0) {
+                  <tr>
+                    <td colspan="3">No hay usuarios eliminados.</td>
+                  </tr>
+                } @else {
+                  @for (deletedUser of visibleDeletedUsersHistory; track deletedUser.id) {
+                    <tr>
+                      <td>{{ deletedUser.fullName || deletedUser.name || '-' }}</td>
+                      <td>{{ deletedUser.email || '-' }}</td>
+                      <td>{{ formatDeletedAtLabel(deletedUser.deletedAt) }}</td>
+                    </tr>
+                  }
+                }
+              </tbody>
+            </table>
+          </div>
+          @if (canLoadMoreDeletedUsers) {
+            <div class="history-load-more-wrap">
+              <ion-button fill="outline" size="small" (click)="loadMoreDeletedUsers()">Ver más</ion-button>
+            </div>
+          }
+        </section>
+      }
+
+      @if (user.role !== 'admin') {
+        <section class="profile-card">
+          <h2>Notificaciones</h2>
+
+          <div class="notification-box">
+            <div class="notification-row">
+              <label class="notification-toggle">
+                <input
+                  type="checkbox"
+                  [checked]="notifyAccessEmailsEnabled"
+                  [disabled]="savingNotifySetting"
+                  (change)="onAccessRequestNotificationToggle($event)" />
+                <span>Recibir emails cuando haya nuevas solicitudes de acceso a mis proyectos</span>
+              </label>
+              <ion-button
+                class="save-notification-btn"
+                [class.pending]="hasNotifySettingPendingChanges"
+                fill="solid"
+                size="small"
+                [disabled]="savingNotifySetting || !hasNotifySettingPendingChanges"
+                (click)="saveNotifySettings()">
+                Guardar
+              </ion-button>
+            </div>
+            <p class="notification-state">
+              Estado actual: {{ notifyAccessEmailsEnabled ? 'Activadas' : 'Desactivadas' }}
+              @if (savingNotifySetting) {
+                <span class="notification-saving"> (guardando...)</span>
+              }
+              @if (!savingNotifySetting && hasNotifySettingPendingChanges) {
+                <span class="notification-unsaved"> (cambios sin guardar)</span>
+              }
+            </p>
+            <p class="notification-hint">
+              Si lo desactivas, no recibiras correos cuando te pidan acceso a tus proyectos.
+            </p>
+            @if (notificationPreferenceMessage) {
+              <p class="notification-feedback">{{ notificationPreferenceMessage }}</p>
+            }
+            @if (notificationPreferenceError) {
+              <p class="notification-feedback error">{{ notificationPreferenceError }}</p>
+            }
+          </div>
+        </section>
+      }
+      @if (user.role !== 'admin') {
+        <section class="profile-card delete-account-card">
+          <h2>Eliminar cuenta</h2>
+          <p class="delete-account-warning">
+            Si eliminas tu cuenta, se eliminarán tus proyectos asociados de la plataforma.
+          </p>
+          <ion-button class="delete-account-btn" fill="solid" color="danger" (click)="openDeleteAccountDialog()">
+            Eliminar mi cuenta
+          </ion-button>
+          @if (deleteAccountError) {
+            <p class="profile-feedback error delete-account-error">{{ deleteAccountError }}</p>
+          }
+        </section>
+      }
+
+      <section class="profile-card">
+        <h2>Otros</h2>
+
+        <div class="terms-box">
+          <label>
+            <input type="checkbox" checked disabled />
+            He leido y acepto los <a href="#" (click)="$event.preventDefault()">terminos de uso y confidencialidad</a>.
+          </label>
+          <p>{{ termsAcceptedText }}</p>
+        </div>
+      </section>
+    </div>
+  } @else {
+    <div class="empty">No hay sesion de usuario activa.</div>
+  }
+
+      <ion-modal cssClass="project-details-modal" [isOpen]="showDeletedProjectDetailsModal" (didDismiss)="closeDeletedProjectDetails()">
+    <ng-template>
+      @if (selectedDeletedProject) {
+        <div class="project-details-shell">
+          <div class="project-details-header">
+            <div class="details-header-actions">
+              <span class="details-published-at">Eliminado el {{ formatDeletedAtLabel(selectedDeletedProject.deletedAt) }}</span>
+              <button type="button" class="details-close-btn" (click)="closeDeletedProjectDetails()" aria-label="Cerrar detalles">
+                <ion-icon name="close-outline"></ion-icon>
+              </button>
+            </div>
+
+            <div class="chips-row">
+              @for (group of deletedProjectAreaGroupNames(selectedDeletedProject); track group) {
+                <span class="chip type-chip">{{ group }}</span>
+              }
+              <span class="chip" [class.granted-chip]="selectedDeletedProject.isGranted" [class.not-granted-chip]="!selectedDeletedProject.isGranted">
+                <ion-icon [name]="selectedDeletedProject.isGranted ? 'checkmark-circle-outline' : 'close-circle-outline'"></ion-icon>
+                {{ selectedDeletedProject.isGranted ? 'Concedido' : 'No concedido' }}
+              </span>
+            </div>
+
+            <h2>{{ selectedDeletedProject.title }}</h2>
+          </div>
+
+          <div class="project-details-body">
+            <section class="details-section summary-section">
+              <p>{{ selectedDeletedProject.abstractText?.trim() || 'Sin descripción disponible.' }}</p>
+            </section>
+
+            <div class="details-meta-row">
+              <div class="details-meta-pill">
+                <ion-icon name="calendar-outline"></ion-icon>
+                <span>Año de convocatoria: {{ selectedDeletedProject.requestYear }}</span>
+              </div>
+              <div class="details-meta-pill">
+                <ion-icon name="calendar-outline"></ion-icon>
+                <span>Comienzo de proyecto: {{ formatProjectStartDate(selectedDeletedProject.startDate) }}</span>
+              </div>
+              <div class="details-meta-pill">
+                <ion-icon name="cash-outline"></ion-icon>
+                <span>Presupuesto: {{ selectedDeletedProject.budgetOwner.toLocaleString() }}€</span>
+              </div>
+            </div>
+
+            <div class="details-kpi-grid">
+              <div class="details-kpi-item">
+                <div class="details-kpi-icon"><ion-icon name="person-outline"></ion-icon></div>
+                <div>
+                  <span>Autores</span>
+                  <p>{{ deletedProjectAuthorsText(selectedDeletedProject) }}</p>
+                </div>
+              </div>
+              <div class="details-kpi-item">
+                <div class="details-kpi-icon"><ion-icon name="briefcase-outline"></ion-icon></div>
+                <div>
+                  <span>Programa</span>
+                  <p>{{ deletedProjectProgramText(selectedDeletedProject) }}</p>
+                </div>
+              </div>
+            </div>
+
+            @if (deletedProjectHasEuDetails(selectedDeletedProject)) {
+              <section class="details-section">
+                <h4>Detalles UE</h4>
+                <p><strong>Call name:</strong> {{ selectedDeletedProject.euCallName?.trim() || '-' }}</p>
+                <p><strong>Call code:</strong> {{ selectedDeletedProject.euCallCode?.trim() || '-' }}</p>
+                <p><strong>Topic name:</strong> {{ selectedDeletedProject.euTopicTitle?.trim() || '-' }}</p>
+                <p><strong>Topic code:</strong> {{ selectedDeletedProject.euTopicCode?.trim() || '-' }}</p>
+              </section>
+            }
+
+            <section class="details-section">
+              <h4>Instituciones</h4>
+              <p>{{ deletedProjectInstitutionsText(selectedDeletedProject) }}</p>
+              @if (selectedDeletedProject.isConsortium && selectedDeletedProject.budgetTotal !== null) {
+                <p><strong>Presupuesto total:</strong> {{ selectedDeletedProject.budgetTotal.toLocaleString() }}€</p>
+              }
+            </section>
+
+            <section class="details-section">
+              <h4>Áreas de conocimiento</h4>
+              <div class="area-tags">
+                @for (areaName of deletedProjectAreaNames(selectedDeletedProject); track areaName) {
+                  <span class="area-tag" [class.empty]="areaName === 'Sin areas'">{{ areaName }}</span>
+                }
+              </div>
+            </section>
+
+            <section class="details-section">
+              <h4>Archivos del proyecto</h4>
+              <p class="muted">No es posible acceder a los archivos una vez eliminado el proyecto.</p>
+            </section>
+          </div>
+        </div>
+      }
+    </ng-template>
+  </ion-modal>
+
+  <app-admin-pin-dialog
+    [isOpen]="isDeleteAccountDialogOpen"
+    title="Eliminar mi cuenta"
+    description="¿Seguro que quieres eliminar tu cuenta? No podrás acceder nunca más y se eliminarán tus proyectos asociados de la plataforma."
+    (closed)="closeDeleteAccountDialog()"
+    (confirmed)="confirmDeleteOwnAccount()">
+  </app-admin-pin-dialog>
+</ion-content>

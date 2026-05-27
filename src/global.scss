@@ -1,0 +1,541 @@
+﻿/*
+ * App Global CSS
+ * ----------------------------------------------------------------------------
+ * Put style rules here that you want to apply globally. These styles are for
+ * the entire app and not just one component. Additionally, this file can be
+ * used as an entry point to import other CSS/Sass files to be included in the
+ * output CSS.
+ * For more information on global stylesheets, visit the documentation:
+ * https://ionicframework.com/docs/layout/global-stylesheets
+ */
+
+/* Core CSS required for Ionic components to work properly */
+@import "@ionic/angular/css/core.css";
+
+/* Basic CSS for apps built with Ionic */
+@import "@ionic/angular/css/normalize.css";
+@import "@ionic/angular/css/structure.css";
+@import "@ionic/angular/css/typography.css";
+@import "@ionic/angular/css/display.css";
+
+/* Optional CSS utils that can be commented out */
+@import "@ionic/angular/css/padding.css";
+@import "@ionic/angular/css/float-elements.css";
+@import "@ionic/angular/css/text-alignment.css";
+@import "@ionic/angular/css/text-transformation.css";
+@import "@ionic/angular/css/flex-utils.css";
+
+/**
+ * Ionic Dark Mode
+ * -----------------------------------------------------
+ * For more info, please see:
+ * https://ionicframework.com/docs/theming/dark-mode
+ */
+
+/* @import "@ionic/angular/css/palettes/dark.always.css"; */
+/* @import "@ionic/angular/css/palettes/dark.class.css"; */
+@import '@ionic/angular/css/palettes/dark.system.css';
+
+/* --- Estilo base tipo "shadcn" (minimalista) --- */
+
+html,
+body,
+ion-app,
+ion-content,
+ion-title,
+ion-label,
+ion-text,
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+p,
+span,
+button,
+input,
+textarea,
+select {
+  font-family: var(--ion-font-family);
+}
+
+.muted {
+  color: var(--app-muted-foreground);
+}
+
+ion-card {
+  border-radius: var(--app-radius);
+  box-shadow: none;
+  border: 1px solid var(--app-border);
+}
+
+ion-segment {
+  --border-radius: var(--app-radius);
+}
+
+
+.project-boxed-select-alert {
+  --backdrop-opacity: 0.34;
+}
+
+.project-boxed-select-alert .alert-wrapper {
+  border-radius: 14px;
+  border: 1px solid #355276;
+  background: #f2f7ff;
+}
+
+.project-boxed-select-alert .alert-head {
+  background: linear-gradient(160deg, #0f1f34 0%, #2a405f 100%);
+  border-bottom: 1px solid #355276;
+}
+
+.project-boxed-select-alert .alert-title {
+  color: #f4f8ff;
+  font-weight: 700;
+}
+
+.project-boxed-select-alert .alert-sub-title,
+.project-boxed-select-alert .alert-message {
+  color: #d6e2f3;
+}
+
+.project-boxed-select-alert .alert-radio-icon {
+  display: none;
+}
+
+.project-boxed-select-alert .alert-radio-group {
+  padding: 6px 12px 12px;
+  background: #f2f7ff;
+}
+
+.project-boxed-select-alert .alert-radio-button {
+  margin-top: 8px;
+  border: 1px solid #b2c3d8;
+  border-radius: 10px;
+  background: #f6f9ff;
+}
+
+.project-boxed-select-alert .alert-radio-label {
+  margin: 0;
+  padding: 12px;
+  color: #1f3554;
+  font-weight: 600;
+}
+
+.project-boxed-select-alert .alert-radio-button[aria-checked="true"] {
+  border-color: #3f6693;
+  background: #e6effb;
+}
+
+.project-boxed-select-alert .alert-radio-button[aria-checked="true"] .alert-radio-label {
+  color: #183459;
+}
+
+.project-boxed-select-alert .alert-button-group {
+  border-top: 1px solid #c3d1e2;
+  background: #f2f7ff;
+}
+
+.project-boxed-select-alert .alert-button {
+  color: #2b4b73;
+  font-weight: 600;
+}
+
+ion-header ion-toolbar:has(ion-menu-button) {
+  --background: #0c2238;
+  --color: #ffffff;
+  --border-color: transparent;
+}
+
+ion-header ion-toolbar:has(ion-menu-button) ion-title,
+ion-header ion-toolbar:has(ion-menu-button) ion-menu-button,
+ion-header ion-toolbar:has(ion-menu-button) ion-buttons {
+  color: #ffffff;
+}
+
+ion-header ion-toolbar:has(ion-menu-button) ion-title {
+  font-weight: 600;
+}
+
+ion-modal.project-details-modal {
+  --width: min(880px, 92vw);
+  --height: 82vh;
+  --border-radius: 16px;
+  --box-shadow: 0 24px 60px rgba(15, 23, 42, 0.35);
+}
+
+ion-modal.project-details-modal::part(content) {
+  overflow: hidden;
+}
+
+@media (max-width: 640px) {
+  ion-modal.project-details-modal {
+    --width: 96vw;
+    --height: 88vh;
+  }
+}
+
+ion-modal.project-details-modal .project-details-shell {
+  max-height: 100%;
+  overflow: hidden;
+  background: #f8fafc;
+  border-radius: 16px;
+}
+
+ion-modal.project-details-modal .project-details-header {
+  position: relative;
+  background: linear-gradient(160deg, #0e1926 0%, #22354a 100%);
+  padding: 22px 68px 24px 22px;
+}
+
+ion-modal.project-details-modal .project-details-header h2 {
+  margin: 10px 0 0;
+  color: #f8fafc;
+  font-size: 20px;
+  line-height: 1.18;
+  font-weight: 700;
+}
+
+ion-modal.project-details-modal .details-header-actions {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+ion-modal.project-details-modal .details-published-at {
+  font-size: 12px;
+  font-weight: 500;
+  color: #dbe3ef;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  padding: 0;
+  white-space: nowrap;
+}
+
+ion-modal.project-details-modal .details-close-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  border: 2px solid rgba(173, 185, 201, 0.8);
+  background: rgba(14, 25, 38, 0.25);
+  color: #dbe3ef;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+ion-modal.project-details-modal .details-close-btn ion-icon {
+  font-size: 22px;
+}
+
+ion-modal.project-details-modal .project-details-body {
+  padding: 14px 14px 14px;
+  display: grid;
+  gap: 10px;
+  max-height: calc(82vh - 140px);
+  overflow-y: auto;
+}
+
+ion-modal.project-details-modal .details-section {
+  border: 1px solid #d5dcea;
+  border-radius: 10px;
+  background: #eef2f6;
+  padding: 10px 10px;
+}
+
+ion-modal.project-details-modal .details-section h4 {
+  margin: 0 0 6px;
+  color: #0f172a;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+ion-modal.project-details-modal .details-section p {
+  margin: 0;
+  color: #1e3a5f;
+  line-height: 1.35;
+  font-size: 12px;
+}
+
+ion-modal.project-details-modal .details-section p + p {
+  margin-top: 6px;
+}
+
+ion-modal.project-details-modal .details-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+ion-modal.project-details-modal .details-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+ion-modal.project-details-modal .details-meta-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid #d3dbe8;
+  background: #f8fafc;
+  border-radius: 999px;
+  padding: 5px 9px;
+}
+
+ion-modal.project-details-modal .details-meta-pill ion-icon {
+  font-size: 12px;
+  color: #33486a;
+}
+
+ion-modal.project-details-modal .details-meta-pill span {
+  font-size: 11px;
+  line-height: 1.1;
+  color: #1e3a5f;
+  font-weight: 600;
+}
+
+ion-modal.project-details-modal .details-kpi-item {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  background: #ecf0f5;
+  border: 1px solid #d3dbe8;
+  border-radius: 10px;
+  padding: 8px;
+  min-height: 66px;
+}
+
+ion-modal.project-details-modal .details-kpi-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background: #0c2238;
+  color: #ffffff;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+ion-modal.project-details-modal .details-kpi-icon ion-icon {
+  font-size: 15px;
+}
+
+ion-modal.project-details-modal .details-kpi-item span {
+  color: #0f172a;
+  font-size: 11px;
+}
+
+ion-modal.project-details-modal .details-kpi-item p {
+  margin: 2px 0 0;
+  color: #0f172a;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+ion-modal.project-details-modal .details-files-list {
+  display: grid;
+  gap: 10px;
+}
+
+ion-modal.project-details-modal .details-file-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid #d3dbe8;
+  background: #f8fafc;
+  border-radius: 10px;
+  padding: 8px 9px;
+}
+
+ion-modal.project-details-modal .details-file-copy {
+  min-width: 0;
+}
+
+ion-modal.project-details-modal .details-file-name {
+  margin: 0;
+  color: #0f172a;
+  font-size: 12px;
+  font-weight: 600;
+  word-break: break-word;
+}
+
+ion-modal.project-details-modal .details-file-copy span {
+  display: block;
+  margin-top: 2px;
+  font-size: 11px;
+  color: #64748b;
+}
+
+@media (max-width: 640px) {
+  ion-modal.project-details-modal .details-header-actions {
+    position: static;
+    justify-content: flex-end;
+    margin-bottom: 10px;
+  }
+
+  ion-modal.project-details-modal .details-published-at {
+    font-size: 11px;
+    padding: 0;
+  }
+
+  ion-modal.project-details-modal .project-details-header h2 {
+    font-size: 16px;
+  }
+
+  ion-modal.project-details-modal .project-details-body {
+    max-height: calc(85vh - 130px);
+  }
+
+ion-modal.project-details-modal .details-kpi-grid {
+  grid-template-columns: 1fr;
+}
+}
+
+ion-modal.access-request-modal-subtle ion-toolbar {
+  --background: linear-gradient(160deg, #0e1926 0%, #22354a 100%);
+  --color: #f8fafc;
+  --border-color: transparent;
+}
+
+ion-modal.access-request-modal-subtle ion-toolbar ion-title {
+  font-weight: 700;
+  letter-spacing: 0.2px;
+}
+
+ion-modal.access-request-modal-subtle ion-toolbar ion-button {
+  --color: #dbe3ef;
+  text-transform: none;
+  font-weight: 600;
+}
+
+ion-modal.access-request-modal-subtle ion-content {
+  --background: #eef2f6;
+}
+
+ion-modal.access-request-modal-subtle ion-card {
+  border: 1px solid #d3dbe8;
+  border-radius: 14px;
+  background: #f8fafc;
+}
+
+ion-modal.access-request-modal-subtle ion-card-content > p {
+  color: #334155;
+  line-height: 1.45;
+  margin: 0 0 16px;
+}
+
+ion-modal.access-request-modal-subtle ion-item {
+  --background: #edf2f8;
+  border: 1px solid #d3dbe8;
+  border-radius: 12px;
+  margin-top: 8px;
+}
+
+ion-modal.access-request-modal-subtle ion-label[position='stacked'] {
+  color: #1f3f66 !important;
+  font-weight: 600;
+}
+
+ion-modal.access-request-modal-subtle ion-textarea {
+  --color: #0f172a;
+  --placeholder-color: #64748b;
+}
+
+ion-modal.access-request-modal-subtle .access-actions ion-button:first-child {
+  --background: #f8fafc;
+  --border-color: #bfc9da;
+  --border-style: solid;
+  --border-width: 1px;
+  --border-radius: 12px;
+  --box-shadow: none;
+  --color: #1f2f46;
+  text-transform: none;
+  font-weight: 600;
+}
+
+ion-modal.access-request-modal-subtle .access-actions ion-button:last-child {
+  --background: #0e1926;
+  --background-hover: #1e3146;
+  --background-activated: #1e3146;
+  --border-radius: 12px;
+  --box-shadow: none;
+  --color: #ffffff;
+  text-transform: none;
+  font-weight: 700;
+}
+
+ion-modal.terms-compact-modal {
+  --width: min(620px, 92vw);
+  --height: min(520px, 80vh);
+  --border-radius: 16px;
+  --box-shadow: 0 24px 60px rgba(15, 23, 42, 0.35);
+}
+
+ion-modal.terms-compact-modal::part(content) {
+  width: min(620px, 92vw);
+  height: min(520px, 80vh);
+  border-radius: 16px;
+  overflow: auto;
+}
+
+ion-modal.terms-compact-modal .terms-modal-content {
+  --padding-top: 12px;
+  --padding-bottom: 16px;
+  --padding-start: 16px;
+  --padding-end: 16px;
+}
+
+@media (max-width: 640px) {
+  ion-modal.terms-compact-modal {
+    --width: 94vw;
+    --height: min(540px, 84vh);
+  }
+
+ion-modal.terms-compact-modal::part(content) {
+    width: 94vw;
+    height: min(540px, 84vh);
+  }
+}
+
+html,
+body,
+ion-app,
+ion-content {
+  overflow-x: hidden;
+}
+
+img,
+ion-img,
+video,
+canvas {
+  max-width: 100%;
+  height: auto;
+}
+
+ion-label,
+ion-text,
+p,
+h1,
+h2,
+h3,
+h4 {
+  word-break: break-word;
+}
+
+.table-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+
+
+
+
